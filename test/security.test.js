@@ -208,3 +208,35 @@ test('monkey: 300 random taps, keys and typing as a guest break nothing', { time
     assert.deepEqual(serverErrors, [], 'server errors');
   } finally { await browser.close(); }
 });
+
+// Chaos (1 Dec 2026, like Netflix's): the party is open, then the server goes down or starts answering rubbish.
+// The guest keeps tapping; the app must say so, never throw. Same walk as the monkey above, with a fixed seed per mode.
+for (const [mode, seed0, answer] of [
+  ['server down (500)', 20261201, { status: 500, body: 'boom' }],
+  ['server answers rubbish', 20261202, { status: 200, contentType: 'application/json', body: '{not json' }],
+  ['no connection', 20261203, null],
+]) test(`chaos: 150 random actions as a guest with the ${mode} break nothing`, { timeout: 240_000 }, async () => {
+  let seed = seed0;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await guestPage(browser, guest);
+    await page.route('**/api/**', (r) => answer ? r.fulfill(answer) : r.abort('internetdisconnected'));
+    for (let i = 0; i < 150; i++) {
+      const roll = rnd();
+      if (page.url() !== origin + '/' && !page.url().startsWith(origin + '/#') && !page.url().startsWith(origin + '/?')) await page.goto(origin + '/');
+      try {
+        if (roll < 0.6) {
+          const els = await page.locator('button:visible, a[href^="#"]:visible, [role=tab]:visible, [data-tab]:visible, label:visible, summary:visible').all();
+          if (els.length) await pick(els).click({ timeout: 1000, noWaitAfter: true });
+        } else if (roll < 0.85) {
+          const fields = await page.locator('input:visible:not([type=file]), textarea:visible').all();
+          if (fields.length) await pick(fields).fill(pick(['hello', 'olá 😀', '<b>x</b>', '']), { timeout: 1000 });
+        } else await page.keyboard.press(pick(['Enter', 'Escape', 'Tab', 'ArrowDown', 'Space']));
+      } catch { /* an element that moved away is normal; only errors count */ }
+      if (i % 50 === 0) await page.waitForTimeout(200);
+    }
+    assert.deepEqual(errors, [], 'page errors');
+  } finally { await browser.close(); }
+});
