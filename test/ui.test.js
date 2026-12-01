@@ -35,6 +35,9 @@ const { setMemoClock, ensureSlots, todayOf, zonedToUtc, REACTIONS } = await impo
 // not further evidence of a real bug, just this shared hardware needing
 // still more headroom on its worse days.
 const WAIT_TIMEOUT = process.env.CI ? 25000 : 5000;
+// Steps that build or download a video (ffmpeg stitching on the server) are
+// far slower on shared runners than a normal page wait.
+const SLOW_TIMEOUT = process.env.CI ? 90000 : 15000;
 let server;
 let base; // e.g. http://127.0.0.1:PORT (no /api - that's for page navigation)
 let browser;
@@ -3091,7 +3094,7 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
     { timeout: WAIT_TIMEOUT }
   );
   const [download] = await Promise.all([
-    adminPage.waitForEvent('download'),
+    adminPage.waitForEvent('download', { timeout: SLOW_TIMEOUT }),
     adminPage.click('[data-memo-download-day]'),
   ]);
   assert.ok(download.suggestedFilename().endsWith('.zip'));
@@ -3103,12 +3106,13 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
   await adminPage.click('[data-memo-publish-day]');
   await adminPage.waitForFunction(
     () => /\d/.test(document.querySelector('[data-memo-day-msg]')?.textContent || ''),
-    { timeout: WAIT_TIMEOUT }
+    null,
+    { timeout: SLOW_TIMEOUT }
   );
   // The download-video button only exists once that day actually has one.
-  await adminPage.waitForSelector('[data-memo-download-video]', { timeout: WAIT_TIMEOUT });
+  await adminPage.waitForSelector('[data-memo-download-video]', { timeout: SLOW_TIMEOUT });
   const [videoDownload] = await Promise.all([
-    adminPage.waitForEvent('download'),
+    adminPage.waitForEvent('download', { timeout: SLOW_TIMEOUT }),
     adminPage.click('[data-memo-download-video]'),
   ]);
   assert.ok(videoDownload.suggestedFilename().endsWith('.mp4'));
@@ -3117,7 +3121,7 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
   // as a real post now, which is what lets the owner pin or delete it from
   // the admin history like anything else (see createVideoPost() in plaza.js).
   await page.click('[data-tab="plaza"]');
-  await page.waitForSelector('.plaza-post-video video', { timeout: WAIT_TIMEOUT });
+  await page.waitForSelector('.plaza-post-video video', { timeout: SLOW_TIMEOUT });
 
   // And it shows up in the Wall admin history with working pin/remove.
   await adminPage.click('[data-atab="plaza"]');
