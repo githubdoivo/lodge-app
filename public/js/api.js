@@ -134,7 +134,17 @@ export async function api(path, { method = 'GET', body } = {}) {
     location.reload();
   }
 
-  const data = await res.json().catch(() => ({}));
+  // An answer that can't be read: empty is fine ({}), but an OK answer with a
+  // broken body is a failure like any other, never an object missing its
+  // lists that every screen would then trip over (found by the chaos test,
+  // 1 Dec 2026: "reading 'forEach'" on every tap).
+  const raw = await res.text().catch(() => '');
+  let data = {};
+  if (raw) {
+    try { data = JSON.parse(raw); } catch {
+      if (res.ok) { const err = new Error(t('err_generic')); err.status = res.status; err.data = {}; throw err; }
+    }
+  }
   if (!res.ok) {
     const err = new Error(data.error ? t(data.error) : `Error ${res.status}`);
     err.status = res.status;
