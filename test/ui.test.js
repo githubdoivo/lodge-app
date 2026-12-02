@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rmSync } from 'node:fs';
-import { webkit, devices } from 'playwright';
+import { webkit, chromium, devices } from 'playwright';
 
 // The suite drives the real Worker (src/worker.js) through test/harness.js: SQLite stands in
 // for D1, a Map for R2. The owner signs in with a plain key (ADMIN_PASSKEY off in the harness);
@@ -35,6 +35,9 @@ const { setMemoClock, ensureSlots, todayOf, zonedToUtc, REACTIONS } = await impo
 // not further evidence of a real bug, just this shared hardware needing
 // still more headroom on its worse days.
 const WAIT_TIMEOUT = process.env.CI ? 25000 : 5000;
+// Steps that build or download a video (ffmpeg stitching on the server) are
+// far slower on shared runners than a normal page wait.
+const SLOW_TIMEOUT = process.env.CI ? 90000 : 15000;
 let server;
 let base; // e.g. http://127.0.0.1:PORT (no /api - that's for page navigation)
 let browser;
@@ -3083,7 +3086,18 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
     { timeout: WAIT_TIMEOUT }
   );
 
-  const adminPage = await loginPage(context, ADMIN, '/settings.html');
+  // The day video is recorded in the admin's browser (MediaRecorder). WebKit
+  // on Linux (the CI runner) has no MediaRecorder, so the app correctly shows
+  // its "use another browser" message and no video is ever built. iOS Safari
+  // has it, so on such a runner the admin half runs in Chromium instead.
+  let adminContext = context;
+  if (!(await page.evaluate(() => typeof MediaRecorder !== 'undefined'))) {
+    const chrome = await chromium.launch();
+    const chromeContext = await chrome.newContext({ ...devices['iPhone 13'] });
+    openContexts.add({ close: async () => { await chromeContext.close(); await chrome.close(); } });
+    adminContext = chromeContext;
+  }
+  const adminPage = await loginPage(adminContext, ADMIN, '/settings.html');
   await adminPage.click('[data-atab="memo"]');
   await adminPage.waitForSelector('#memo-days-list', { timeout: WAIT_TIMEOUT });
   await adminPage.waitForFunction(
@@ -3091,7 +3105,7 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
     { timeout: WAIT_TIMEOUT }
   );
   const [download] = await Promise.all([
-    adminPage.waitForEvent('download'),
+    adminPage.waitForEvent('download', { timeout: SLOW_TIMEOUT }),
     adminPage.click('[data-memo-download-day]'),
   ]);
   assert.ok(download.suggestedFilename().endsWith('.zip'));
@@ -3103,12 +3117,13 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
   await adminPage.click('[data-memo-publish-day]');
   await adminPage.waitForFunction(
     () => /\d/.test(document.querySelector('[data-memo-day-msg]')?.textContent || ''),
-    { timeout: WAIT_TIMEOUT }
+    null,
+    { timeout: SLOW_TIMEOUT }
   );
   // The download-video button only exists once that day actually has one.
-  await adminPage.waitForSelector('[data-memo-download-video]', { timeout: WAIT_TIMEOUT });
+  await adminPage.waitForSelector('[data-memo-download-video]', { timeout: SLOW_TIMEOUT });
   const [videoDownload] = await Promise.all([
-    adminPage.waitForEvent('download'),
+    adminPage.waitForEvent('download', { timeout: SLOW_TIMEOUT }),
     adminPage.click('[data-memo-download-video]'),
   ]);
   assert.ok(videoDownload.suggestedFilename().endsWith('.mp4'));
@@ -3117,7 +3132,7 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
   // as a real post now, which is what lets the owner pin or delete it from
   // the admin history like anything else (see createVideoPost() in plaza.js).
   await page.click('[data-tab="plaza"]');
-  await page.waitForSelector('.plaza-post-video video', { timeout: WAIT_TIMEOUT });
+  await page.waitForSelector('.plaza-post-video video', { timeout: SLOW_TIMEOUT });
 
   // And it shows up in the Wall admin history with working pin/remove.
   await adminPage.click('[data-atab="plaza"]');
@@ -4409,6 +4424,13 @@ test('a translated Wall post reads in your language, with no second control to m
   await page.evaluate(() => localStorage.setItem('appivo_lang', 'en'));
   await page.reload();
   await page.waitForSelector('.plaza-post', { timeout: WAIT_TIMEOUT });
+  // The post can paint in the original language a beat before the language
+  // switch repaints it (slow on a shared runner): wait for the translation.
+  await page.waitForFunction(
+    () => document.querySelector('.plaza-post-text')?.textContent.trim() === 'dinner is at eight',
+    null,
+    { timeout: WAIT_TIMEOUT }
+  );
 
   assert.equal(await page.$eval('.plaza-post-text', (el) => el.textContent.trim()), 'dinner is at eight');
   assert.equal(await page.$('.translation-toggle'), null, 'the per-message control was removed on purpose');
