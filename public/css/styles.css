@@ -43,8 +43,8 @@
   /* Small-text and heading scale - consolidates what used to be ~15 one-off
      sizes (0.6-0.78rem for badges/buttons/labels, 1.15-1.5rem for card and
      section headings) into two tiers each. */
-  --text-xs:   0.66rem;
-  --text-sm:   0.74rem;
+  --text-xs:   0.8rem;   /* was 0.66rem (10.6px): too small with zoom off (Ivo, 10 Dec 2026: people must be able to read it without zooming) */
+  --text-sm:   0.875rem; /* was 0.74rem (11.8px) */
   --heading-sm: 1.2rem;
   --heading-md: 1.4rem;
 
@@ -632,7 +632,7 @@ body:has(#login:not(.hidden)) { position: static; }
      form is lifted only as far as needed to keep it whole on a short screen. */
   #login:not(.hidden) .cover { position: relative;
     padding-top: min(calc(var(--above) + (100lvh + var(--below)) * .6), calc(var(--above) + 100lvh - var(--login-stack, 200px))); }
-  #login:not(.hidden):has(#demo-keys:not(.hidden)) { --login-stack: 330px; }
+  #login:not(.hidden):has(#demo-keys:not(.hidden)) { --login-stack: 355px; } /* was 330px; +25px for the larger text (10 Dec 2026) */
   #login:not(.hidden) .cover > .greeting { position: absolute; left: 0; right: 0; margin: 0; padding: 0 16px;
     top: calc(var(--above) + (100lvh + var(--below)) * .225 - 1.3rem); }
   #login:not(.hidden) .cover > .greeting { margin-top: 0; }
@@ -661,7 +661,7 @@ body:has(#login:not(.hidden)) { position: static; }
 }
 .instruction {
   font-family: var(--body);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
   /* Two shadows, not one: this line now sits lower on the illustration,
@@ -689,7 +689,7 @@ body:has(#login:not(.hidden)) { position: static; }
   padding: 4px;
   color: var(--ink-soft);
   font-family: var(--body);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   /* Without these, the generic button/.btn rule's bold weight + wide
      letter-spacing (meant for solid CTAs like "entrar") carried over onto
      what's meant to read as a plain inline link - "primeiro login?" stood
@@ -753,7 +753,7 @@ body:has(#login:not(.hidden)) { position: static; }
 .login-lang-toggle { position: relative; }
 .login-lang-toggle {
   flex: none;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   opacity: 0.6;
   letter-spacing: 0.06em;
   padding: 0;
@@ -814,7 +814,7 @@ body:has(#login:not(.hidden)) { position: static; }
 /* flex: 1 + min-width: 0 keeps two keys side by side on an iPhone SE
    instead of the second running off the edge. */
 .demo-keys-list .find-key-result { flex: 1; min-width: 0; text-align: center; padding: 10px 8px; letter-spacing: normal; }
-.demo-keys-list .find-key-result small { display: block; margin-top: 2px; font-size: 0.75rem; letter-spacing: normal; color: var(--ink-soft); overflow-wrap: anywhere; }
+.demo-keys-list .find-key-result small { display: block; margin-top: 2px; font-size: 0.85rem; letter-spacing: normal; color: var(--ink-soft); overflow-wrap: anywhere; }
 
 #find-key-results {
   width: 100%;
@@ -972,7 +972,7 @@ button, .btn {
 button, .btn {
   border: 1px solid var(--ink);
   padding: 12px 20px;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   background: var(--ink);
   /* --paper, not --paper-3: the palest step reads as plain white against a
      dark ground, which is what these labels were being flagged for. The
@@ -3036,7 +3036,7 @@ html.mode-dark .plaza-post-type { color: #fff; }
 /* .ghost (skip) has smaller padding/font than the primary button by
    design elsewhere in the app - override it here so skip/next actually
    match, not just share a flex-basis. */
-.tutorial-actions button.ghost { padding: 12px 20px; font-size: 0.78rem; }
+.tutorial-actions button.ghost { padding: 12px 20px; font-size: 0.85rem; }
 /* The two read as one pair, each wearing the other's colour: skip is the
    card with the solid button's ink on it, next is that ink with the card's
    colour written on it. Swapping them like this is what makes them look
@@ -3103,7 +3103,7 @@ html.mode-dark .plaza-post-type { color: #fff; }
   text-wrap: pretty;
 }
 .modal-actions { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.modal-actions button { flex: 1; padding: 9px 16px; font-size: 0.74rem; }
+.modal-actions button { flex: 1; padding: 9px 16px; font-size: 0.85rem; }
 /* A single-button alert (e.g. notif on/off) doesn't need a full-width bar -
    shrink it to its content instead, like a real "OK" rather than a CTA. */
 .modal-actions:has(button:only-child) button { flex: none; padding: 8px 22px; }
@@ -3371,7 +3371,7 @@ h1.brand-name { margin: 0; font-size: inherit; font-weight: inherit; }
 #login .cover > .demo-keys, #login .demo-keys { position: static !important; width: 100%; max-width: 320px; margin: 12px auto 0; }
 /* one row however many keys (the face id tryout makes three), so none drops below the screen */
 .demo-keys-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.demo-keys-help { font-size: 0.82rem; margin: 0 0 6px; }
+.demo-keys-help { font-size: 0.875rem; margin: 0 0 6px; }
 /* :not(.typing) on both: these :has() rules outrank #login.typing, so without it
    the demo form stayed under the keyboard while the key was typed (APP-LG-028 r2) */
 @media (max-height: 700px) {
@@ -3414,7 +3414,7 @@ h1.brand-name { margin: 0; font-size: inherit; font-weight: inherit; }
    scrollbars" on, the reserved gutter showed as a dark bar down the right side. */
 html:has(#login:not(.hidden)) { scrollbar-gutter: auto; overflow-y: hidden; }
 /* The demo keys read like every other button (entrar): the same size, weight and spacing, not bold. */
-.demo-keys-list .find-key-result { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: lowercase; }
+.demo-keys-list .find-key-result { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.16em; text-transform: lowercase; }
 
 /* Face ID (APP-LG-001) */
 .faceid-btn { -webkit-appearance: none; appearance: none; width: 100%; margin-top: 4px; background: rgba(16, 35, 15, 0.35); color: #efe6d6; border: 1.5px solid rgba(239, 230, 214, 0.8); text-shadow: 0 1px 8px rgba(4, 6, 2, 0.5); }
