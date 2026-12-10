@@ -1,6 +1,6 @@
 # Working with Claude on appdoivo
 
-@~/projects/_context/rules/appdoivo.md
+Domain rules: appdoivo (from ~/projects/_context/rules/appdoivo.md, copied into CLAUDE.local.md by ~/bin/rules-sync)
 
 **Lodge in short:** lowercase by its brand. This repo is the public showcase: sample data only, never real guest data. Changes go by branch + PR; when CI is green, merge, then deploy the demo with `~/bin/ship` and production with `npx wrangler deploy -c wrangler.prod.toml`. Read ~/projects/_context/lodge.md first.
 
