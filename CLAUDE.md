@@ -1,5 +1,10 @@
 # Working with Claude on appdoivo
 
+Domain rules: appdoivo (from ~/projects/_context/rules/appdoivo.md, copied into CLAUDE.local.md by ~/bin/rules-sync)
+
+**Lodge in short:** lowercase by its brand. This repo is the public showcase: sample data only, never real guest data. Changes go by branch + PR; when CI is green, merge, then deploy the demo with `~/bin/ship` and production with `npx wrangler deploy -c wrangler.prod.toml`. Read ~/projects/_context/lodge.md first.
+
+
 This file is project context for AI assistants (Claude Code and others) working
 in this repo. For what the app does and how to run/deploy it, see
 [README.md](README.md), [SETUP.md](SETUP.md), and
