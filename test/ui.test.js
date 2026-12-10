@@ -4430,7 +4430,15 @@ test('a translated Wall post reads in your language, with no second control to m
     () => document.querySelector('.plaza-post-text')?.textContent.trim() === 'dinner is at eight',
     null,
     { timeout: WAIT_TIMEOUT }
-  );
+  ).catch(async (e) => {
+    // say what was on screen instead of a bare timeout (CI-only failure, 10 Dec 2026)
+    const seen = await page.evaluate(() => ({
+      text: document.querySelector('.plaza-post-text')?.textContent.trim(),
+      lang: document.documentElement.lang, stored: localStorage.getItem('appivo_lang'),
+      view: document.querySelector('.view:not(.hidden), [data-view]:not(.hidden)')?.id || null,
+    }));
+    throw new Error(`translated post never showed: ${JSON.stringify(seen)} (${e.message})`);
+  });
 
   assert.equal(await page.$eval('.plaza-post-text', (el) => el.textContent.trim()), 'dinner is at eight');
   assert.equal(await page.$('.translation-toggle'), null, 'the per-message control was removed on purpose');
