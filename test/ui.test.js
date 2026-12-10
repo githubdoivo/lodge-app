@@ -2936,8 +2936,11 @@ test('the admin download-photos button shows progress, triggers a real download,
   await page.waitForTimeout(200);
 
   await page.click('#download-photos-btn');
+  // Wait for the final message, not the first one: on a slow runner the progress
+  // text shows first and was read as the answer (CI failure, 10 Dec 2026).
   await page.waitForFunction(
-    () => document.getElementById('download-photos-msg')?.textContent.length > 0,
+    () => document.getElementById('download-photos-msg')?.classList.contains('error'),
+    null,
     { timeout: WAIT_TIMEOUT }
   );
   const errorText = await page.textContent('#download-photos-msg');
