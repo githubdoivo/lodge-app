@@ -14,6 +14,9 @@ import { rmSync } from 'node:fs';
 const { startWorker } = await import('./harness.js');
 const w = await startWorker({ owner: false, claimOpen: false, env: { APP_ENV: 'demo', ADMIN_PASSKEY: undefined } });
 const { seedDemoContent } = await import('../src/worker.js');
+// Memo slots only exist from 14:00 to 02:00 Lisbon: pin the Memo clock inside that window, or the nightly run at 02:15 found no slot (LESSONS).
+const { setMemoClock, todayOf, zonedToUtc } = await import('../src/workerMemo.js');
+const unpinMemo = setMemoClock(zonedToUtc(await todayOf(w.env), 15, 0).toISOString());
 await fetch(w.base + '/api/demo'); // first request seeds the demo people
 await seedDemoContent(w.env);
 
@@ -22,7 +25,7 @@ let base;
 before(async () => {
   base = `${w.base}/api`;
 });
-after(async () => { await w.close(); });
+after(async () => { unpinMemo(); await w.close(); });
 
 async function api(method, path, { token, body } = {}) {
   const res = await fetch(base + path, {

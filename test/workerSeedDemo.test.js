@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import worker from '../src/worker.js';
+import { setMemoClock, zonedToUtc } from '../src/workerMemo.js';
 import { MOCK_NAMES } from '../src/demoUsers.js';
 
 const SECRET = 'test-secret';
@@ -44,6 +45,10 @@ test('seed buttons are owner only', async () => {
   }
 });
 test('seed buttons add sample content on the demo', async () => {
+  // Memo slots only exist from 14:00 to 02:00 Lisbon: pin the clock inside that window (the nightly run at 02:15 found none; LESSONS).
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(Date.now() - 6 * 3600e3));
+  const unpin = setMemoClock(zonedToUtc(day, 15, 0).toISOString());
+  try {
   for (const p of ['chat', 'consequences', 'contestants', 'memo', 'plaza-posts']) {
     const r = await call('POST', `/api/admin/${p}/seed-demo`, 'ivo');
     assert.equal(r.status, 200, p);
@@ -51,6 +56,7 @@ test('seed buttons add sample content on the demo', async () => {
   assert.ok(count('messages') >= 4); assert.ok(count('consequences') >= 5);
   assert.ok(count('contestants') >= 10); assert.ok(count('plaza_posts') >= 3); assert.ok(count('memo_uploads') >= 1);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM messages WHERE pseudonym IS NULL OR pseudonym = ''").get().n, 0);
+  } finally { unpin(); }
 });
 test('pressing chat or memo seed twice does not double up', async () => {
   const m = count('messages'); const u = count('memo_uploads');

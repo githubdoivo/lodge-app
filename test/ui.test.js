@@ -4414,6 +4414,12 @@ test('a translated Wall post reads in your language, with no second control to m
     body: { type: 'announcement', text: 'o jantar é às oito' },
   });
 
+  // The Worker queues the translation in the background (waitUntil). On a slow runner that queueing
+  // landed after the row below and reset it to pending (CI-only failure, 10 + 21 Dec 2026; LESSONS 2):
+  // wait for the queued row first, then fill it in.
+  for (let i = 0; i < 100 && !db.prepare("SELECT 1 FROM translations WHERE entity_type = 'plaza_post' AND entity_id = ? AND lang = 'en'").get(posted.id); i++) {
+    await new Promise((r) => setTimeout(r, 50));
+  }
   // Stands in for the API call - the suite never talks to Anthropic.
   db.prepare(`
     INSERT INTO translations (entity_type, entity_id, field, lang, text, status)
