@@ -5,6 +5,7 @@ import { applyMode, toggleMode, syncThemeColor } from './theme.js';
 import { wireLogoEasterEgg } from './logoEasterEgg.js';
 import { wirePasswordToggle } from './passwordToggle.js';
 import { showAlert, showConfirm } from './modal.js';
+import { oneAtATime } from './oneAtATime.js';
 import { formatHourInZone, formatEuDate } from './time.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { passkeySupported, createPasskey, usePasskey } from './passkey.js';
@@ -657,7 +658,7 @@ async function loadChat() {
   } catch { /* transient network hiccup - the next poll will retry */ }
 }
 
-$('chat-form').addEventListener('submit', async (e) => {
+$('chat-form').addEventListener('submit', oneAtATime(async (e) => {
   e.preventDefault();
   const input = $('chat-text');
   const text = input.value.trim();
@@ -670,7 +671,7 @@ $('chat-form').addEventListener('submit', async (e) => {
   } catch (err) {
     await showAlert(err.message);
   }
-});
+}));
 
 /* --------------------------------- Memo ----------------------------------- */
 // 5x/day, at a random moment (different for every guest), a push
@@ -1342,7 +1343,7 @@ function updateSuggestCount() {
 $('suggest-text').addEventListener('input', updateSuggestCount);
 updateSuggestCount();
 
-$('suggest-form').addEventListener('submit', async (e) => {
+$('suggest-form').addEventListener('submit', oneAtATime(async (e) => {
   e.preventDefault();
   const text = $('suggest-text').value.trim();
   if (!text) return;
@@ -1357,7 +1358,7 @@ $('suggest-form').addEventListener('submit', async (e) => {
   } catch (err) {
     $('suggest-msg').textContent = err.message;
   }
-});
+}));
 
 /* ----------------------- Mensagem para o aniversariante ------------------ */
 // Written on Plaza, read only by the person it is for. One each, rewritable
@@ -1715,7 +1716,7 @@ function renderRegistration(data) {
     }
   });
 
-  $('register-form').addEventListener('submit', async (e) => {
+  $('register-form').addEventListener('submit', oneAtATime(async (e) => {
     e.preventDefault();
     const name = $('register-name').value.trim();
     // Silent no-ops here read as a dead/disabled button - say what's
@@ -1756,7 +1757,7 @@ function renderRegistration(data) {
     } catch (err) {
       await showAlert(err.message);
     }
-  });
+  }));
 }
 
 // Polled while the tab is open, so the admin opening/closing voting or
