@@ -5,6 +5,7 @@ import { registerServiceWorker, refreshNotifButton, wireNotifButton, wireDeepLin
 import { wireLogoEasterEgg } from './logoEasterEgg.js';
 import { wirePasswordToggle } from './passwordToggle.js';
 import { showAlert, showConfirm } from './modal.js';
+import { oneAtATime } from './oneAtATime.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { formatEuDate, formatEuDateTime, formatTimeInZone } from './time.js';
 import { iconButton, LEAD_ICONS, ICONS } from './icons.js';
@@ -980,7 +981,7 @@ $('user-role-filter').querySelectorAll('.role-pill').forEach((btn) => {
 // #user-form is a div rather than a <form> (see settings.html) so Safari
 // stops reading this box as a sign-in, which means submit has to be wired
 // by hand: the button, plus Enter, which a real form would have given free.
-async function createUserFromInput() {
+const createUserFromInput = oneAtATime(async () => {
   const name = $('people-search').value.trim();
   if (!name || $('user-create-btn').disabled) return;
   try {
@@ -994,7 +995,7 @@ async function createUserFromInput() {
   } catch (err) {
     await showAlert(err.message);
   }
-}
+});
 $('user-create-btn').addEventListener('click', createUserFromInput);
 $('people-search').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
@@ -2278,7 +2279,7 @@ $('plaza-post-photo-remove').addEventListener('click', () => {
 
 $('plaza-edit-cancel').addEventListener('click', cancelPlazaEdit);
 
-$('plaza-post-form').addEventListener('submit', async (e) => {
+$('plaza-post-form').addEventListener('submit', oneAtATime(async (e) => {
   e.preventDefault();
   $('plaza-post-msg').textContent = '';
   const text = plazaPostType === 'poll' ? $('plaza-poll-question').value : $('plaza-post-text').value;
@@ -2320,7 +2321,7 @@ $('plaza-post-form').addEventListener('submit', async (e) => {
   } catch (err) {
     $('plaza-post-msg').textContent = err.message;
   }
-});
+}));
 
 /* ---------------------------------- Memo ---------------------------------- */
 

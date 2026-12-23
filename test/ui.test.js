@@ -2605,6 +2605,55 @@ test('sending a chat message shows it in the list for another user', async () =>
   await context.close();
 });
 
+// Two quick taps used to send the same thing twice: the form stayed live
+// while the first request was still on its way.
+test('two quick taps send a chat message, publish a Plaza post and create a guest only once', async () => {
+  const context = await iphoneContext('iPhone 13');
+  const page = await loginPage(context, ADMIN, '/');
+  const twice = (p, selector) => p.evaluate((sel) => {
+    const button = document.querySelector(sel);
+    button.click();
+    button.click();
+  }, selector);
+  const stamp = Date.now();
+
+  await page.click('[data-tab="chat"]');
+  await page.fill('#chat-text', `once-${stamp}`);
+  await twice(page, '#chat-form button[type=submit]');
+  await page.waitForFunction((text) => document.getElementById('chat-messages').textContent.includes(text), `once-${stamp}`, { timeout: WAIT_TIMEOUT });
+  await page.waitForTimeout(300);
+  const { messages } = await api('GET', '/chat/messages', { token: ADMIN });
+  assert.equal(messages.filter((m) => m.text === `once-${stamp}`).length, 1, 'the chat message was sent twice');
+
+  const adminPage = await loginPage(context, ADMIN, '/settings.html');
+  await adminPage.click('[data-atab="plaza"]');
+  await adminPage.waitForSelector('#plaza-post-form', { timeout: WAIT_TIMEOUT });
+  let posts = 0;
+  let guests = 0;
+  adminPage.on('request', (r) => {
+    if (r.method() !== 'POST') return;
+    if (r.url().endsWith('/admin/plaza-posts')) posts += 1;
+    if (r.url().endsWith('/admin/users')) guests += 1;
+  });
+  await adminPage.fill('#plaza-post-text', `post-${stamp}`);
+  await twice(adminPage, '#plaza-post-form button[type="submit"]');
+  await adminPage.waitForFunction(() => document.getElementById('plaza-post-msg')?.textContent.trim().length > 0, undefined, { timeout: WAIT_TIMEOUT });
+  assert.equal(posts, 1, 'the Plaza post was published twice');
+
+  await adminPage.click('[data-atab="settings"]');
+  await adminPage.fill('#people-search', `Once Guest ${stamp}`);
+  await adminPage.waitForFunction(() => !document.getElementById('user-create-btn').disabled, undefined, { timeout: WAIT_TIMEOUT });
+  await twice(adminPage, '#user-create-btn');
+  await adminPage.waitForTimeout(500);
+  assert.equal(guests, 1, 'the guest was created twice');
+
+  await context.close();
+  const all = await api('GET', '/admin/users', { token: ADMIN });
+  for (const u of (all.users ?? all).filter((x) => x.name === `Once Guest ${stamp}`)) await api('DELETE', `/admin/users/${u.id}`, { token: ADMIN });
+  const wall = await api('GET', '/admin/plaza-posts', { token: ADMIN });
+  for (const p of (wall.posts ?? wall).filter((x) => x.text === `post-${stamp}`)) await api('DELETE', `/admin/plaza-posts/${p.id}`, { token: ADMIN });
+});
+
 /* ------------------- Snatch: photo required at registration --------------- */
 
 // Smallest possible real PNG (1x1 transparent pixel) - resizePhotoToJpeg()
