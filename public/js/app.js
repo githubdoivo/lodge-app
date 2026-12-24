@@ -9,6 +9,7 @@ import { oneAtATime } from './oneAtATime.js';
 import { formatHourInZone, formatEuDate } from './time.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { passkeySupported, createPasskey, usePasskey } from './passkey.js';
+import { NEXT, makeHouse } from './house.js';
 
 // An installed iOS PWA keeps its WKWebView alive in the background rather
 // than doing a real fresh load every time you reopen it - the OS restores
@@ -198,6 +199,8 @@ function showApp(me) {
   // showing. A Rata's own load below is just a preload for a smooth first
   // switch, not polling - it isn't the visible tab yet.
   if (plazaEnabled) startPlazaPolling();
+  // The preview look opens on the house instead of on Wall; a notification's own ?tab= still goes straight to its room.
+  if (NEXT) { house = makeHouse({ plaza: plazaEnabled, memo: memoEnabled, enter: selectTab, leave: leaveRooms }); house.home(); }
   loadConsequences();
   loadRataHistory();
   // Best Look's own data loads when its tab is actually selected (see
@@ -343,6 +346,7 @@ function updateLangUI() {
   // login-lang-toggle in index.html/styles.css. getLang()/setLang() are
   // pure localStorage, no login required.
   $('login-lang-toggle').textContent = getLang();
+  house?.words();
 }
 
 $('lang-toggle').addEventListener('click', () => {
@@ -589,6 +593,14 @@ $('token-input').addEventListener('input', () => {
 
 /* --------------------------------- Tabs ---------------------------------- */
 
+// The preview look's house (house.js); null for everyone else.
+let house = null;
+// Outside every room nothing polls and no room's colours are on.
+function leaveRooms() {
+  stopPlazaPolling(); stopRataPolling(); stopOutfitPolling(); stopChatPolling(); stopMemoPolling();
+  syncThemeColor();
+}
+
 function selectTab(tab) {
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   currentTab = tab;
@@ -603,6 +615,7 @@ function selectTab(tab) {
   if (currentTab === 'outfit') startOutfitPolling(); else stopOutfitPolling();
   if (currentTab === 'chat') { startChatPolling(); loadDedication(); } else stopChatPolling();
   if (currentTab === 'memo') startMemoPolling(); else stopMemoPolling();
+  if (house) { house.entered(tab); syncThemeColor(); }
 }
 
 document.querySelectorAll('.tab').forEach((btn) => {
@@ -617,6 +630,7 @@ document.querySelectorAll('[data-goto-tab]').forEach((btn) => {
 // on Wall, or Rata when Wall is disabled (matches the landing-tab choice
 // showApp() already makes for that same case).
 document.querySelector('.brand-name').addEventListener('click', () => {
+  if (house) return;   // the preview look's house is already home
   selectTab(plazaEnabled ? 'plaza' : 'rata');
 });
 
@@ -1639,7 +1653,7 @@ function renderRegistration(data) {
       </div>
       <input id="register-name" type="text" maxlength="60" placeholder="${esc(t('outfit_register_ph'))}" style="margin-top:10px" autocomplete="off" />
       <p class="help" style="margin-top:10px">${esc(t('outfit_register_photo_help'))}</p>
-      <input type="file" accept="image/*" id="register-photo-input" class="file-input-visually-hidden" />
+      <input type="file" accept="image/*" id="register-photo-input" class="file-input-visually-hidden" aria-label="${t('outfit_choose_photo_btn')}" />
       <div id="register-photo-preview" class="hidden" style="margin-top:10px">
         <img class="entry-photo-preview" alt="" />
         <span class="photo-attached-label">${esc(t('outfit_photo_attached'))}</span>
