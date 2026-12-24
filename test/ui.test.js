@@ -4234,7 +4234,8 @@ test('Miss Congeniality never offers you your own name, and its finished button 
   await adminPage.waitForSelector('#admin-content:not(.hidden)', { timeout: WAIT_TIMEOUT });
   await adminPage.click('[data-atab="outfit"]');
   await adminPage.waitForSelector('#congeniality-advance-btn', { timeout: WAIT_TIMEOUT });
-  await adminPage.waitForTimeout(800);
+  // wait for the phase itself, not for a fixed time: a busy Mac takes longer; the assert below still decides
+  await adminPage.waitForSelector('#congeniality-advance-btn:disabled', { timeout: WAIT_TIMEOUT }).catch(() => {});
 
   assert.equal(await adminPage.isDisabled('#congeniality-advance-btn'), true, 'a finished round has no next step');
   // The phase button is an icon now - the phase itself is named right above

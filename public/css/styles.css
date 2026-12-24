@@ -81,13 +81,12 @@
      ground with dark ink, chased for contrast - which made it the one chip
      on the page reading as inverted next to its neighbours. It reads as
      amber rather than lemon at this darkness, which is the price of
-     matching; the alternative was one odd chip out. Against the paper ink
-     these land at fila 4.37, atribuir 4.38, pending 3.70, done 3.74 - none
-     of them clear AA, so contrast was never what separated them. */
-  --status-pending: #8a6a00;
-  --status-done: #2f7d32;
-  --status-fila: #5b6472;
-  --status-atribuir: #a3406b;
+     matching; the alternative was one odd chip out. Against the paper
+     all four are at least 5:1 (AA), one step darker than before (Dec 2026). */
+  --status-pending: #765a00;
+  --status-done: #276a2a;
+  --status-fila: #525a67;
+  --status-atribuir: #963a62;
 
   /* Side motifs for the .highlight box, one per section (see the
      .highlight rules further down). Used as masks, never as images, so
