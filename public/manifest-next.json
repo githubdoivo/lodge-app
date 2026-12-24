@@ -1,0 +1,37 @@
+{
+  "id": "/",
+  "name": "lodgedoivo",
+  "short_name": "lodgedoivo",
+  "description": "Wall, rata, snatch and plaza - everything for the party.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4a35",
+  "theme_color": "#0f4a35",
+  "lang": "pt-PT",
+  "dir": "ltr",
+  "categories": [
+    "social",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/icons/next/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icons/next/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/next/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

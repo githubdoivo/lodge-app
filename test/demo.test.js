@@ -16,7 +16,8 @@ const w = await startWorker({ owner: false, claimOpen: false, env: { APP_ENV: 'd
 const { seedDemoContent } = await import('../src/worker.js');
 // Memo slots only exist from 14:00 to 02:00 Lisbon: pin the Memo clock inside that window, or the nightly run at 02:15 found no slot (LESSONS).
 const { setMemoClock, todayOf, zonedToUtc } = await import('../src/workerMemo.js');
-const unpinMemo = setMemoClock(zonedToUtc(await todayOf(w.env), 15, 0).toISOString());
+const memoNow = zonedToUtc(await todayOf(w.env), 15, 0).toISOString();
+const unpinMemo = setMemoClock(memoNow);
 await fetch(w.base + '/api/demo'); // first request seeds the demo people
 await seedDemoContent(w.env);
 
@@ -183,7 +184,7 @@ test('a memo photo sent to the public demo is kept on the server only as the pla
   const { readFileSync } = await import('node:fs');
   const today = (await api('GET', '/memo/today', { token: keys.admin })).data;
   const slot = today.slots[0];
-  w.db.prepare('UPDATE memo_slots SET notified_at = ? WHERE id = ?').run(new Date().toISOString().replace('T', ' ').replace('Z', ''), slot.id);
+  w.db.prepare('UPDATE memo_slots SET notified_at = ? WHERE id = ?').run(memoNow.replace('T', ' ').replace('Z', ''), slot.id);   // the pinned hour, not the real one: it failed before 15:00 (24 Dec 2026)
   const form = new FormData();
   form.append('file', new Blob([Buffer.from("a visitor's real photo")], { type: 'image/jpeg' }), 'me.jpg');
   const up = await fetch(`${base}/memo/slots/${slot.id}/upload`, { method: 'POST', headers: { authorization: `Bearer ${keys.guest}` }, body: form });

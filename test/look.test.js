@@ -128,3 +128,10 @@ test('a double tap never zooms the page, two fingers still can, on the live look
     assert.doesNotMatch(await page.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale/); await page.context().close();
   }
 });
+
+test('the preview has its own icon, on the house and in settings; everyone else keeps the painted cottage', async () => {
+  const links = (page) => page.evaluate(() => ['icon', 'apple-touch-icon', 'manifest'].map((r) => [...new Set([...document.querySelectorAll(`link[rel="${r}"]`)].map((n) => new URL(n.href).pathname))].join()));
+  const now = await open({ look: '' }); assert.ok((await links(now)).every((x) => !x.includes('next'))); await now.context().close();
+  for (const path of ['/', '/settings.html']) { const page = await open({ path }); assert.deepEqual(await links(page), ['/icons/next/icon.svg', '/icons/next/icon-180.png', path === '/' ? '/manifest-next.json' : (await links(page))[2]]); await page.context().close(); }
+  for (const f of ['/icons/next/icon.svg', '/icons/next/icon-180.png', '/icons/next/icon-512.png', '/manifest-next.json']) assert.equal((await fetch(w.base + f)).status, 200, f);
+});
