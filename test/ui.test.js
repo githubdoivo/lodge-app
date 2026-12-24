@@ -1400,6 +1400,27 @@ test('an expanded user row stays open when the list re-renders under it', async 
   await context.close();
 });
 
+test('a person\'s row: only the arrow is a button, a new name can hold a space, and the keyboard opens it', async () => {
+  const context = await iphoneContext('iPhone 13');
+  const page = await loginPage(context, ADMIN, '/settings.html');
+  await page.waitForSelector('#users-list [data-rename-user]', { timeout: WAIT_TIMEOUT });
+  assert.equal(await page.locator('#users-list :is(button, [role="button"]) :is(button, [role="button"], input)').count(), 0, 'no control inside another');
+  const arrow = page.locator('#users-list [data-row-toggle]').first();
+  const box = await arrow.boundingBox();
+  assert.ok(box.width >= 44 && box.height >= 44, `the arrow is ${box.width}x${box.height}`);
+  await arrow.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await arrow.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Enter');
+  assert.equal(await arrow.getAttribute('aria-expanded'), 'false');
+  await page.locator('#users-list [data-rename-user]').first().click();
+  await page.keyboard.type('Ana Maria');
+  assert.equal(await page.locator('#users-list input').inputValue(), 'Ana Maria');
+  assert.equal(await page.locator('#users-list .user-row-details:not(.hidden)').count(), 0, 'typing a name does not open the row');
+  await page.keyboard.press('Escape');
+  await context.close();
+});
+
 test('Manage Users row keeps the access key visible with no overflow, once expanded', async () => {
   const context = await iphoneContext('iPhone SE');
   const page = await loginPage(context, ADMIN, '/settings.html');
