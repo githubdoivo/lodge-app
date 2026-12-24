@@ -53,6 +53,9 @@ const errorResponses = w.errors;
 before(async () => {
   base = w.base;
   browser = await webkit.launch();
+  // these tests walk the tabs of the painted cottage (?look=old); the house that everyone sees has its own in look.test.js
+  const fresh = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await fresh(o); await c.addInitScript(() => { try { localStorage.setItem('look', 'old'); } catch { /* no page yet */ } }); return c; };
 });
 
 after(async () => {
@@ -540,6 +543,37 @@ test('a request dropped at startup does not throw away the stored key', async ()
 // APP-LG-024: on iPhone, picking the passkey above the keyboard can also fill
 // the key field with the passkey's name and submit the form. That submit used
 // to clear the Face ID session the moment it was saved and show "invalid key".
+test("the browser's own passkey error is never shown: silent when nobody asked, our words when a pick fails", async () => {
+  for (const mode of ['cannot', 'fails']) {
+    const context = await iphoneContext('iPhone 13');
+    await context.addInitScript((mode) => {
+      window.PublicKeyCredential = window.PublicKeyCredential || function PublicKeyCredential() {};
+      window.PublicKeyCredential.isConditionalMediationAvailable = async () => true;
+      let asked = 0;
+      Object.defineProperty(navigator, 'credentials', { configurable: true, value: { get: () => {
+        document.documentElement.dataset.asked = String(++asked);
+        if (mode === 'cannot') return Promise.reject(new DOMException('Use of conditional mediation is not supported', 'NotSupportedError'));
+        return asked > 1 ? new Promise(() => {}) : Promise.resolve({ id: 'cred', response: { clientDataJSON: new Uint8Array([1]).buffer, authenticatorData: new Uint8Array([2]).buffer, signature: new Uint8Array([3]).buffer } });
+      } } });
+      const realFetch = window.fetch;
+      window.fetch = (input, init) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (url.includes('/api/auth/passkey/options')) return Promise.resolve(new Response(JSON.stringify({ challenge: 'AAAA', rpId: 'localhost' }), { headers: { 'content-type': 'application/json' } }));
+        if (url.includes('/api/auth/passkey/signin')) return Promise.reject(new TypeError('Load failed'));
+        return realFetch(input, init);
+      };
+    }, mode);
+    const page = await context.newPage();
+    await page.goto(base + '/');
+    await page.waitForSelector(`html[data-asked="${mode === 'cannot' ? 1 : 2}"]`, { timeout: WAIT_TIMEOUT });
+    await page.waitForTimeout(200);
+    const said = (await page.textContent('#login-error')).trim();
+    if (mode === 'cannot') assert.equal(said, '', 'nobody asked for a passkey, so nothing is said');
+    else assert.match(said, /^(face id didn't confirm it\. try again\.|o face id não confirmou\. tenta outra vez\.)$/);
+    await context.close();
+  }
+});
+
 test('picking a passkey signs in even when the phone also submits the key form', async () => {
   const context = await iphoneContext('iPhone 13');
   await context.addInitScript((session) => {

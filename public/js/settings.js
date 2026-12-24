@@ -9,7 +9,7 @@ import { oneAtATime } from './oneAtATime.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { formatEuDate, formatEuDateTime, formatTimeInZone } from './time.js';
 import { iconButton, LEAD_ICONS, ICONS } from './icons.js';
-import { passkeySupported, createPasskey } from './passkey.js';
+import { passkeySupported, createPasskey, browserError } from './passkey.js';
 
 // See the matching comment in app.js - stops an installed iOS PWA from
 // restoring a stale scroll position when its backgrounded WKWebView is
@@ -103,7 +103,7 @@ $('faceid-add').addEventListener('click', async () => {
     const options = await api('/me/passkeys/options', { method: 'POST' });
     await api('/me/passkeys', { method: 'POST', body: await createPasskey(options) });
     msg.textContent = t('faceid_added'); renderFaceId();
-  } catch (err) { msg.textContent = err?.name === 'NotAllowedError' || err?.name === 'InvalidStateError' ? '' : err.message; }
+  } catch (err) { msg.textContent = err?.name === 'NotAllowedError' || err?.name === 'InvalidStateError' ? '' : browserError(err) ? t('err_passkey_failed') : err.message; }
 });
 
 function renderAccountCard() {
