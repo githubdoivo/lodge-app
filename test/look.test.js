@@ -1,4 +1,4 @@
-// The preview look (?look=next): the app is a house, and a lit window is something happening (idea shown to Ivo 23 Dec 2026).
+// The look everyone sees since 24 Dec 2026: the app is a house, and a lit window is something happening (idea shown to Ivo 23 Dec 2026).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { webkit, devices } from 'playwright';
@@ -17,7 +17,7 @@ const party = () => {
   w.db.prepare("INSERT INTO messages (user_id, pseudonym, text) VALUES (1, 'ruggremlin', 'alguém trouxe gelo?')").run();
   w.db.prepare("INSERT INTO consequences (user_id, text, day, status, revealed_at) VALUES (1, 'dançar em cima da mesa', date('now'), 'used', datetime('now'))").run();
 };
-async function open({ look = '?look=next', lang = 'pt', mode = 'light', signedIn = true, path = '/', ...ctx } = {}) {
+async function open({ look = '', lang = 'pt', mode = 'light', signedIn = true, path = '/', ...ctx } = {}) {
   const context = await browser.newContext(ctx.viewport ? ctx : { ...devices['iPhone 13'], ...ctx });
   await context.addInitScript(([l, m, key]) => { localStorage.setItem('appivo_lang', localStorage.getItem('appivo_lang') || l); localStorage.setItem('appivo_mode', localStorage.getItem('appivo_mode') || m); if (key) localStorage.setItem('appivo_token', key); }, [lang, mode, signedIn ? w.ownerKey : null]);
   const page = await context.newPage(); page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
@@ -29,12 +29,11 @@ async function open({ look = '?look=next', lang = 'pt', mode = 'light', signedIn
 const lit = (page) => page.locator('.window.is-lit').evaluateAll((l) => l.map((b) => b.dataset.window).sort());
 const litIs = (page, want) => page.waitForFunction((k) => [...document.querySelectorAll('.window.is-lit')].map((b) => b.dataset.window).sort().join() === k, want.sort().join(), { timeout: WAIT });
 
-test('the house shows only to whoever asked for it, is remembered, and ?look=live goes back whole', async () => {
-  const page = await open({ look: '' });
-  assert.equal(await page.locator('.house, .door-house').count(), 0); assert.equal(await page.locator('.tabs').isVisible(), true); assert.equal(await page.locator('#tab-plaza').isVisible(), true);
-  await page.goto(w.base + '/?look=next'); await page.waitForSelector('.house .window', { timeout: WAIT }); assert.equal(await page.locator('.tabs').isVisible(), false);
-  await page.goto(w.base + '/'); await page.waitForSelector('.house .window', { timeout: WAIT });
-  await page.goto(w.base + '/?look=live'); await page.waitForSelector('#app:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator('.house').count(), 0); assert.equal(await page.locator('#tab-plaza').isVisible(), true);
+test('everyone lives in the house; ?look=old brings the cottage back on this device until ?look=next', async () => {
+  const page = await open({}); assert.equal(await page.locator('.tabs').isVisible(), false); await page.waitForSelector('.house .window', { timeout: WAIT });
+  await page.goto(w.base + '/?look=old'); await page.waitForSelector('#app:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator('.house').count(), 0); assert.equal(await page.locator('.tabs').isVisible(), true);
+  await page.goto(w.base + '/'); await page.waitForSelector('#app:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator('.house').count(), 0); assert.equal(await page.locator('#tab-plaza').isVisible(), true);
+  await page.goto(w.base + '/?look=next'); await page.waitForSelector('.house .window', { timeout: WAIT }); await page.goto(w.base + '/'); await page.waitForSelector('.house .window', { timeout: WAIT });
   await page.context().close();
 });
 
@@ -61,7 +60,7 @@ test('tapping a window goes into its room, and the phone\'s own back comes out t
 });
 
 test('a notification still lands in its room, and the house is one step back', async () => {
-  party(); const page = await open({ look: '?look=next&tab=chat' });
+  party(); const page = await open({ look: '?tab=chat' });
   await page.waitForFunction(() => document.documentElement.dataset.room === 'chat', null, { timeout: WAIT }); assert.equal(await page.locator('#tab-chat').isVisible(), true);
   await page.locator('.to-house').tap(); await page.waitForFunction(() => document.documentElement.dataset.room === 'home', null, { timeout: WAIT }); await page.context().close();
 });
@@ -121,17 +120,23 @@ test('the Snatch photo field has a name for whoever cannot see it', async () => 
   assert.equal(await page.locator('#register-photo-input').getAttribute('aria-label'), 'escolher foto'); await page.context().close();
 });
 
-test('a double tap never zooms the page, two fingers still can, on the live look too', async () => {
+test('the owner still runs the party from the red house: every admin tab shows, fits and opens', async () => {
+  for (const mode of ['light', 'dark']) {
+    const page = await open({ path: '/settings.html', mode }), tabs = page.locator('#admin-tabs .tab:not(.hidden)'), n = await tabs.count(); assert.ok(n > 3, `${n} tabs`);
+    for (let i = 0; i < n; i++) { const t = tabs.nth(i); assert.equal(await t.isVisible(), true); const b = await t.boundingBox(); assert.ok(b.height >= 44 && b.x >= 0 && b.x + b.width <= 390, JSON.stringify(b)); await t.click(); assert.match(await t.getAttribute('class'), /active/); }
+    if (process.env.SHOT) { await tabs.nth(0).click(); await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOT}/lodge-${mode}.png` }); }
+    await page.context().close();
+  }
+});
+
+test('a double tap never zooms the page, two fingers still can, on the old look too', async () => {
   for (const [path, signedIn] of [['/', false], ['/', true], ['/settings.html', true]]) {
-    const page = await open({ look: '?look=live', path, signedIn });
+    const page = await open({ look: '?look=old', path, signedIn });
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('html, body, body *')].filter((e) => getComputedStyle(e).touchAction === 'auto').map((e) => e.tagName).slice(0, 5)), []);
     assert.doesNotMatch(await page.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale/); await page.context().close();
   }
 });
 
-test('the preview has its own icon, on the house and in settings; everyone else keeps the painted cottage', async () => {
-  const links = (page) => page.evaluate(() => ['icon', 'apple-touch-icon', 'manifest'].map((r) => [...new Set([...document.querySelectorAll(`link[rel="${r}"]`)].map((n) => new URL(n.href).pathname))].join()));
-  const now = await open({ look: '' }); assert.ok((await links(now)).every((x) => !x.includes('next'))); await now.context().close();
-  for (const path of ['/', '/settings.html']) { const page = await open({ path }); assert.deepEqual(await links(page), ['/icons/next/icon.svg', '/icons/next/icon-180.png', path === '/' ? '/manifest-next.json' : (await links(page))[2]]); await page.context().close(); }
-  for (const f of ['/icons/next/icon.svg', '/icons/next/icon-180.png', '/icons/next/icon-512.png', '/manifest-next.json']) assert.equal((await fetch(w.base + f)).status, 200, f);
+test('the icon and the Home Screen card are the red house in either look', async () => {
+  for (const look of ['', '?look=old']) { const page = await open({ look }); const hrefs = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((n) => n.href)); assert.ok(hrefs.length >= 4); for (const h of hrefs) { assert.doesNotMatch(h, /next/); assert.equal((await fetch(h)).status, 200, h); } await page.context().close(); }
 });

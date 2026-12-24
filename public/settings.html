@@ -3,13 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <!-- The lilac light base (html.mode-light --paper). JS retunes this per
-       theme as soon as it runs (see syncThemeColor() in theme.js); this
-       static pair only has to cover the first paint, which is why it also
-       carries a dark variant instead of flashing a light bar at someone in
-       dark mode. Was #e7e3d6, a cream from a palette that no longer exists. -->
-  <meta name="theme-color" content="#e2d8f2" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#17131f" media="(prefers-color-scheme: dark)" />
+  <!-- The first paint only: theme.js sets it to the ground of the room as soon as it runs. -->
+  <meta name="theme-color" content="#f6efdf" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a241b" media="(prefers-color-scheme: dark)" />
   <!-- SVG first, PNGs as the fallback for anything that doesn't take one;
        .ico is the last resort. All of them are the same crop as the app
        icon now - the SVG used to carry a light and a dark tuning and swap
@@ -24,16 +20,17 @@
        under a home screen icon is drawn by the OS, so the golden rule has
        to be kept in the markup (same reason as the push copy), and two
        icons both called "appdoivo" would be indistinguishable. -->
-  <link rel="apple-touch-icon" href="/icons/icon-180.png?v=9" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png?v=920f96" />
   <meta name="apple-mobile-web-app-title" content="settings" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg?v=9" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=9" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png?v=9" />
-  <link rel="icon" href="/favicon.ico?v=9" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg?v=920f96" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=920f96" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png?v=920f96" />
+  <link rel="icon" href="/favicon.ico?v=920f96" sizes="32x32" />
   <link rel="stylesheet" href="/css/fonts.css" />
   <link rel="stylesheet" href="/css/styles.css" />
-  <!-- The preview look, only for whoever opened ?look=next (see look.js). -->
+  <!-- The red house; look.js leaves it out for whoever asked for the painted cottage (?look=old). -->
+  <link rel="stylesheet" href="/css/look-next.css" />
   <script src="/js/look.js"></script>
   <title>Settings - lodgedoivo</title>
 </head>

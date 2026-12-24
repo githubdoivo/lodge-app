@@ -5,6 +5,9 @@ const toB64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\
 
 export const passkeySupported = () => !!(window.PublicKeyCredential && navigator.credentials);
 
+/** The browser's own error (English, technical), not one of ours from the server. */
+export const browserError = (err) => err instanceof DOMException || err instanceof TypeError;
+
 /** A friendly name for the device being added. */
 export const deviceName = () => {
   const u = navigator.userAgent;

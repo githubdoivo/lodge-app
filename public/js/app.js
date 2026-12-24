@@ -8,7 +8,7 @@ import { showAlert, showConfirm } from './modal.js';
 import { oneAtATime } from './oneAtATime.js';
 import { formatHourInZone, formatEuDate } from './time.js';
 import { resizePhotoToJpeg } from './photo.js';
-import { passkeySupported, createPasskey, usePasskey } from './passkey.js';
+import { passkeySupported, createPasskey, usePasskey, browserError } from './passkey.js';
 import { NEXT, makeHouse } from './house.js';
 
 // An installed iOS PWA keeps its WKWebView alive in the background rather
@@ -469,7 +469,7 @@ $('login-form').addEventListener('submit', async (e) => {
   } catch (err) {
     if (passkeyPicked) return;   // the passkey's own sign-in decides, and owns the token
     clearToken();
-    $('login-error').textContent = err.message;
+    $('login-error').textContent = browserError(err) ? t(err instanceof DOMException ? 'err_passkey_failed' : 'err_generic') : err.message;
   }
 });
 
@@ -496,7 +496,8 @@ async function listenForPasskey() {
     passkeyPicked = false;
     passkeyListening = false;
     landPasskey(false);
-    if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') $('login-error').textContent = err.message || t('err_passkey_failed');
+    // the offer is silent: nobody asked for it yet, so only a passkey that was picked and failed says something, in our words
+    if (failedSignIn) $('login-error').textContent = browserError(err) || !err?.message ? t('err_passkey_failed') : err.message;
     if (failedSignIn) setTimeout(listenForPasskey, 300);
   }
 }
