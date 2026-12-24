@@ -1,0 +1,84 @@
+/* lodge's new look (?look=next). Its rule: the app is a house, and a lit window is something happening. Every room has one strong colour,
+   the colour of its window: flat ground, one ink, thick straight rules. By day the sky is blue and the round light above the roof is the sun;
+   touch it and it is night: the rooms go dark and the ink takes the room's colour. All lowercase, as always. */
+@font-face { font-family: 'Young Serif'; src: url('/fonts/young-serif.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/hanken-grotesk.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+
+html[data-look="next"] { --bg: #a9dcf5; --fg: #123f2f; --land: #2c7a50; --wall: #c8402b; --dark: #12352a; --trim: #fff6e4; --moon: #ffd15c;
+  --l-plaza: #fff0c9; --l-chat: #ffd15c; --l-memo: #8fd0ee; --l-rata: #ff9fc0; --l-outfit: #b7e07a; }
+html[data-look="next"].mode-dark { --bg: #123f2f; --fg: #fff6e4; --land: #0a241b; --wall: #b5371f; --dark: #0c2a20; --moon: #fff6e4; }
+html[data-look="next"][data-room="plaza"] { --bg: #b8361f; --fg: #fff0d6; } html[data-look="next"].mode-dark[data-room="plaza"] { --bg: #380f08; --fg: #ffc0ae; }
+html[data-look="next"][data-room="chat"] { --bg: #ffd15c; --fg: #2b1a05; } html[data-look="next"].mode-dark[data-room="chat"] { --bg: #2f2308; --fg: #ffd15c; }
+html[data-look="next"][data-room="memo"] { --bg: #8fd0ee; --fg: #0b2a3d; } html[data-look="next"].mode-dark[data-room="memo"] { --bg: #0b2a3d; --fg: #8fd0ee; }
+html[data-look="next"][data-room="rata"] { --bg: #ff9fc0; --fg: #4a0f28; } html[data-look="next"].mode-dark[data-room="rata"] { --bg: #3d0f22; --fg: #ff9fc0; }
+html[data-look="next"][data-room="outfit"] { --bg: #b7e07a; --fg: #1c3208; } html[data-look="next"].mode-dark[data-room="outfit"] { --bg: #1c3208; --fg: #b7e07a; }
+html[data-look="next"][data-room="settings"] { --bg: #f6efdf; --fg: #123f2f; } html[data-look="next"].mode-dark[data-room="settings"] { --bg: #0a241b; --fg: #f6efdf; }
+
+/* one ground and one ink for everything the rooms already draw */
+html[data-look="next"] body {
+  --paper: var(--bg) !important; --paper-2: var(--bg) !important; --paper-3: var(--bg) !important; --ink: var(--fg) !important; --ink-soft: var(--fg) !important; --line: var(--fg) !important; --line-2: var(--fg) !important;
+  --clay: var(--fg) !important; --clay-2: var(--fg) !important; --clay-active: var(--fg) !important; --rata: var(--fg) !important; --rata-2: var(--fg) !important; --outfit: var(--fg) !important; --outfit-2: var(--fg) !important; --ot: var(--fg) !important; --ot-2: var(--fg) !important;
+  --ot-tint: transparent !important; --ot-motif: none !important; --brand: var(--fg) !important; --focus-ring: var(--fg) !important; --danger: var(--fg) !important; --danger-edge: var(--fg) !important; --danger-fill: var(--fg) !important; --danger-ink: var(--bg) !important; --on-cta: var(--bg) !important;
+  --role-admin: var(--fg) !important; --role-owner: var(--fg) !important; --role-user: var(--fg) !important; --type-announcement: var(--fg) !important; --type-links: var(--fg) !important; --type-podium: var(--fg) !important; --type-poll: var(--fg) !important; --status-atribuir: var(--fg) !important; --status-done: var(--fg) !important; --status-fila: var(--fg) !important; --status-pending: var(--fg) !important;
+  --radius: 0px; --shadow: none; --serif: 'Hanken Grotesk', sans-serif; --body: 'Hanken Grotesk', sans-serif; --script: 'Young Serif', serif;
+  background: var(--bg) !important; color: var(--fg); font: 500 18px/1.45 'Hanken Grotesk', sans-serif; transition: none;
+}
+[data-look="next"] {
+  & :is(h1, h2, h3) { letter-spacing: -.02em; } & :focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; border-radius: 0; }
+  & .tabs { display: none; } & svg { overflow: hidden; }
+  & .view { padding: 0 24px 60px; } & #app { position: relative; }
+
+  /* the bar */
+  & .topbar { border: 0; margin: 0; padding: calc(6px + env(safe-area-inset-top)) 0 0; gap: 0; flex-wrap: nowrap; min-height: 56px; } & .topbar-actions { gap: 4px; flex-wrap: nowrap; margin-right: -10px; } & .icon-btn { color: var(--fg) !important; } & .icon-btn svg { width: 23px; height: 23px; } & .lang-toggle { font: 700 18px 'Hanken Grotesk', sans-serif; }
+  & .brand .brand-name { font: 400 clamp(50px, 14.6vw, 60px)/1 'Young Serif', serif; letter-spacing: -.045em; -webkit-text-stroke: 0; color: var(--fg); }
+  & .to-house { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-left: -4px; padding: 0 8px 0 0; border: 0; background: none; color: var(--fg); font: 700 19px 'Hanken Grotesk', sans-serif; letter-spacing: 0; cursor: pointer; } & .to-house:hover { background: none; color: var(--fg); opacity: 1; } & .to-house svg { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  & .room-name { font: 400 clamp(72px, 23vw, 104px)/.92 'Young Serif', serif; letter-spacing: -.055em; margin: 18px 0 14px -4px; outline: 0 !important; }
+  & .hero-line { font: 700 23px/1.25 'Hanken Grotesk', sans-serif; letter-spacing: -.02em; color: var(--fg) !important; margin: 0 0 30px; }
+
+  /* a room: no boxes, a thick rule above each part */
+  & .card { background: none !important; border: 0; border-top: 5px solid var(--fg); border-radius: 0; box-shadow: none !important; padding: 18px 0 36px; margin: 0; } & .card h2 { font: 800 28px/1.1 'Hanken Grotesk', sans-serif; letter-spacing: -.035em; color: var(--fg) !important; margin-bottom: 8px; }
+  & :is(.muted, .help, .idle-note, .chat-empty) { font: 500 18px/1.45 'Hanken Grotesk', sans-serif; color: var(--fg) !important; text-align: left; opacity: 1; }
+  & .highlight { font: 400 34px/1.14 'Young Serif', serif; letter-spacing: -.03em; padding: 6px 0 !important; border: 0 !important; background: none !important; color: var(--fg); } & .highlight.is-long { font-size: 24px; line-height: 1.25; } & .highlight::before { display: none; }
+  & :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) { background: transparent; border: 4px solid var(--fg); border-radius: 0; color: var(--fg); font: 500 18px 'Hanken Grotesk', sans-serif; min-height: 54px; } & ::placeholder { color: var(--fg) !important; opacity: .78; }
+  & button:not(.icon-btn, .icon-action, .link-btn, .password-toggle, .window, .to-house, .tab, .wall-secret-btn) { border-radius: 0; font: 800 17px 'Hanken Grotesk', sans-serif; letter-spacing: 0; min-height: 52px; } & button.small { padding: 0 18px; } & button.ghost { border: 4px solid var(--fg); }
+  & .badge, & .plaza-post-type, & .rata-badge, & .role-pill { border-radius: 0; letter-spacing: 0; font: 800 15px/1.3 'Hanken Grotesk', sans-serif; color: var(--fg); background: none; border: 3px solid var(--fg); }
+  & #app :is(button[type="submit"], #dedication-save-btn, #confirm-entry-btn, #confirm-vote-btn, .plaza-poll-submit, [data-mark-done]), &[data-room="settings"] :is(button[type="submit"], #dedications-pdf-btn, #download-photos-btn, #publish-podium-btn, [data-pin-post], [data-reveal-next], [data-memo-download-day], [data-memo-download-video], [data-memo-publish-day], .seed) { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  & .plaza-feed .plaza-post { background: none; border: 0; border-top: 5px solid var(--fg); border-radius: 0; box-shadow: none; padding: 18px 0 34px; margin: 0; } & .plaza-post .plaza-post-type { display: block; width: fit-content; padding: 2px 8px; margin-bottom: 14px; } & .plaza-post-photo { border-radius: 0; }
+  & button.danger { background: transparent; border: 4px solid var(--fg); color: var(--fg); }
+  & .theme-switch { border: 4px solid var(--fg); border-radius: 0; background: none; overflow: hidden; } & .chat-msg { border-color: var(--fg); } & .chat-msg-author { letter-spacing: 0; color: var(--fg); font-weight: 800; } & .chat-msg-text { font: 500 21px/1.35 'Hanken Grotesk', sans-serif; }
+  & #offline-banner { background: var(--fg); color: var(--bg); border-radius: 0; }
+
+  /* which things belong to the house and which to a room */
+  & :is(.house, .house-say, .house-ground) { display: none; } &[data-room="home"] { & :is(.tab-panel, .to-house, .room-name) { display: none; } }
+  &:not([data-room="home"], [data-room="settings"]) .brand { display: none; }
+  &[data-room="settings"] { & .brand .brand-name { font-size: clamp(27px, 8.4vw, 38px); } & .topbar { margin-bottom: 26px; } }
+}
+
+/* the house */
+[data-look="next"] { & .house-drawing { display: block; width: 100%; height: 100%; }
+  & .h-wall { fill: var(--wall); } & .h-dark, & .h-glass { fill: var(--dark); } & .h-line { fill: none; stroke: var(--trim); stroke-width: 13; stroke-linejoin: round; stroke-linecap: round; } & .h-bar { stroke: var(--trim); stroke-width: 5; } & .h-frame { fill: none; stroke: var(--trim); stroke-width: 9; }
+  & .h-post { fill: var(--trim); } & .h-leaf { fill: #0f5b43; } & .h-knob { fill: #ffd15c; } & .h-door.is-lit .h-leaf { fill: #ffd15c; } & .h-door.is-lit .h-knob { fill: #12352a; }
+  & .h-plaza.is-lit .h-glass { fill: var(--l-plaza); } & .h-plaza .h-in { fill: #c8402b; } & .h-chat.is-lit .h-glass { fill: var(--l-chat); } & .h-chat .h-in { fill: #7a3410; } & .h-memo.is-lit .h-glass { fill: var(--l-memo); } & .h-memo .h-in { fill: #0b2a3d; } & .h-rata.is-lit .h-glass { fill: var(--l-rata); } & .h-rata .h-in { fill: #7c1d45; color: #7c1d45; } & .h-outfit.is-lit .h-glass { fill: var(--l-outfit); } & .h-outfit .h-in { fill: #2c5210; }
+}
+[data-look="next"][data-room="home"] {
+  & #app:not(.hidden) { max-width: none; min-height: 100vh; min-height: 100svh; padding: 0; display: flex; flex-direction: column; overflow-x: clip; }
+  & .topbar { flex-wrap: wrap; padding-inline: 24px; } & .topbar-actions { order: -1; width: 100%; } & .brand { width: 100%; }
+  & #app #theme-toggle { position: absolute; right: 26px; top: calc(122px + env(safe-area-inset-top)); width: 64px; height: 64px; border-radius: 50%; background: var(--moon); } & #app #theme-toggle svg { display: none; } & #app #theme-toggle:focus-visible { border-radius: 50%; }
+  & .house-say { display: block; margin: 8px 110px 0 24px; font: 700 21px/1.2 'Hanken Grotesk', sans-serif; letter-spacing: -.02em; min-height: 2.4em; } & .house-say :is(b, span) { display: block; font-weight: inherit; }
+  & .house { display: block; position: relative; flex: none; width: min(100%, 460px, 61svh); min-width: min(100%, 300px); aspect-ratio: 393 / 480; margin: auto auto 0; padding-top: 0; container-type: inline-size; } & .house-picture { position: absolute; inset: 0; }
+  & .window { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; border-radius: 0; background: none; color: var(--trim); cursor: pointer; } & .window:hover { background: none; color: var(--trim); opacity: 1; } & .window:focus-visible { outline-color: var(--moon); outline-offset: 5px; } & .window-name { font: 800 max(17px, 5.4cqw)/1 'Hanken Grotesk', sans-serif; letter-spacing: -.02em; padding-bottom: 2px; }
+  @media (hover: hover) and (pointer: fine) { & .window:hover .window-name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; } }
+  & .house-ground { display: block; flex: none; height: calc(26px + env(safe-area-inset-bottom)); background: var(--land); }
+}
+
+/* the front door */
+[data-look="next"] #login:not(.hidden) { background: var(--bg) !important; --ink: var(--fg); --ink-soft: var(--fg); --line: var(--fg);
+  &::before { display: none; } &::after { background: var(--bg) !important; transform: none; }
+  & .cover { padding: calc(var(--above) + 18px + env(safe-area-inset-top)) 0 0 !important; gap: 0; align-items: stretch; }
+  & .cover > .greeting { position: static; margin: 0; padding: 0 24px; text-align: left; } & .hello { font: 400 clamp(46px, 13vw, 60px)/1 'Young Serif', serif; letter-spacing: -.045em; text-shadow: none; color: var(--fg); }
+  & .door-house { flex: 1 1 0; min-height: 190px; margin-top: 8px; } & .door-ground { flex: none; background: var(--land); color: #fff6e4; --ink: #fff6e4; --ink-soft: #fff6e4; --line: #fff6e4; --fg: #fff6e4; --paper-3: transparent; padding: 20px max(24px, calc((100% - 400px) / 2)) calc(24px + env(safe-area-inset-bottom) + var(--below) + var(--keyboard, 0px)); display: grid; gap: 12px; }
+  & :is(.login-meta, #login-form, #find-key-results, .demo-keys) { max-width: none; margin: 0; position: static; } & .login-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; } & .instruction { position: static; margin: 0; font: 700 20px/1.2 'Hanken Grotesk', sans-serif; text-shadow: none; text-align: left; } & .login-lang-toggle { position: relative; opacity: 1; font: 800 18px 'Hanken Grotesk', sans-serif; min-width: 44px; min-height: 44px; } & .login-lang-toggle::after { display: none; }
+  & #login-submit-btn { background: #ffd15c; color: #12352a; border: 0; min-height: 58px; font-size: 20px; } & .link-btn { text-shadow: none !important; font: 600 17px 'Hanken Grotesk', sans-serif; min-height: 44px; color: #fff6e4; } & .error { margin: 0; color: #fff6e4; font-weight: 700; text-shadow: none; } & .error:empty { display: none; } & .password-toggle { color: #fff6e4; } & .password-field { position: relative; }
+  & .demo-keys-help { font: 600 17px/1.3 'Hanken Grotesk', sans-serif; } & .find-key-result { border: 4px solid #fff6e4; background: transparent; color: #fff6e4; }
+  &.typing .cover { padding-top: calc(var(--above) + env(safe-area-inset-top) + 18px) !important; } &.typing .door-house { flex: 0 0 190px; } &.typing .door-ground { flex: 1 0 auto; align-content: start; }
+}
