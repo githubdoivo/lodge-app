@@ -120,6 +120,15 @@ test('the Snatch photo field has a name for whoever cannot see it', async () => 
   assert.equal(await page.locator('#register-photo-input').getAttribute('aria-label'), 'escolher foto'); await page.context().close();
 });
 
+test('the owner still runs the party from the red house: every admin tab shows, fits and opens', async () => {
+  for (const mode of ['light', 'dark']) {
+    const page = await open({ path: '/settings.html', mode }), tabs = page.locator('#admin-tabs .tab:not(.hidden)'), n = await tabs.count(); assert.ok(n > 3, `${n} tabs`);
+    for (let i = 0; i < n; i++) { const t = tabs.nth(i); assert.equal(await t.isVisible(), true); const b = await t.boundingBox(); assert.ok(b.height >= 44 && b.x >= 0 && b.x + b.width <= 390, JSON.stringify(b)); await t.click(); assert.match(await t.getAttribute('class'), /active/); }
+    if (process.env.SHOT) { await tabs.nth(0).click(); await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOT}/lodge-${mode}.png` }); }
+    await page.context().close();
+  }
+});
+
 test('a double tap never zooms the page, two fingers still can, on the old look too', async () => {
   for (const [path, signedIn] of [['/', false], ['/', true], ['/settings.html', true]]) {
     const page = await open({ look: '?look=old', path, signedIn });

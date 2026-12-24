@@ -2432,7 +2432,9 @@ test('Plaza is gated behind ENABLE_PLAZA - disabled means every endpoint 404s', 
 // no key and no network.
 
 /** Writes a finished translation straight in, standing in for the API. */
-function fakeTranslation(entityType, entityId, field, lang, text) {
+async function fakeTranslation(entityType, entityId, field, lang, text) {
+  // the app queues the text right after it answers; written before that, this row would be set back to "pending"
+  for (let i = 0; i < 100 && !db.prepare('SELECT 1 FROM translations WHERE entity_type = ? AND entity_id = ? AND field = ? AND lang = ?').get(entityType, entityId, field, lang); i++) await new Promise((r) => setTimeout(r, 10));
   db.prepare(`
     INSERT INTO translations (entity_type, entity_id, field, lang, text, status)
     VALUES (?, ?, ?, ?, ?, 'ok')
@@ -2445,7 +2447,7 @@ test('a reader gets their own language, and the original travels with it', async
     token: ADMIN,
     body: { type: 'announcement', text: 'o jantar é às oito' },
   });
-  fakeTranslation('plaza_post', posted.data.id, 'text', 'en', 'dinner is at eight');
+  await fakeTranslation('plaza_post', posted.data.id, 'text', 'en', 'dinner is at eight');
 
   const en = await api('GET', '/plaza-posts?lang=en', { token: userToken });
   const enPost = en.data.posts.find((p) => p.id === posted.data.id);
@@ -2469,7 +2471,7 @@ test('poll options and link labels are translated, but a link url never is', asy
   });
   const before = (await api('GET', '/plaza-posts', { token: userToken }))
     .data.posts.find((p) => p.id === poll.data.id);
-  fakeTranslation('poll_option', before.options[0].id, 'label', 'en', 'at eight');
+  await fakeTranslation('poll_option', before.options[0].id, 'label', 'en', 'at eight');
 
   const after = (await api('GET', '/plaza-posts?lang=en', { token: userToken }))
     .data.posts.find((p) => p.id === poll.data.id);
@@ -2483,7 +2485,7 @@ test('poll options and link labels are translated, but a link url never is', asy
   });
   const linkBefore = (await api('GET', '/plaza-posts', { token: userToken }))
     .data.posts.find((p) => p.id === links.data.id);
-  fakeTranslation('link_item', linkBefore.links[0].id, 'label', 'en', 'the playlist');
+  await fakeTranslation('link_item', linkBefore.links[0].id, 'label', 'en', 'the playlist');
 
   const linkAfter = (await api('GET', '/plaza-posts?lang=en', { token: userToken }))
     .data.posts.find((p) => p.id === links.data.id);
@@ -2506,8 +2508,8 @@ test('a Snatch snapshot and a Memo recap are never translated, whatever is in th
     "INSERT INTO plaza_posts (type, author_id, text) VALUES ('video', 1, '2026-09-18')"
   ).run().lastInsertRowid;
 
-  fakeTranslation('plaza_post', podiumId, 'text', 'en', 'THIS WOULD BREAK THE WALL');
-  fakeTranslation('plaza_post', videoId, 'text', 'en', 'also broken');
+  await fakeTranslation('plaza_post', podiumId, 'text', 'en', 'THIS WOULD BREAK THE WALL');
+  await fakeTranslation('plaza_post', videoId, 'text', 'en', 'also broken');
 
   const { data } = await api('GET', '/plaza-posts?lang=en', { token: userToken });
   const podium = data.posts.find((p) => p.id === podiumId);
@@ -2524,7 +2526,7 @@ test('a Rata consequence reads in the language you picked, and editing a post dr
   await api('POST', '/consequences', { token: suggester.data.token, body: { text: 'bebe um copo de água' } });
   const row = db.prepare("SELECT id FROM consequences WHERE user_id = ?").get(suggester.data.id);
   db.prepare("UPDATE consequences SET status = 'used', revealed_at = strftime('%Y-%m-%d %H:%M:%f','now') WHERE id = ?").run(row.id);
-  fakeTranslation('consequence', row.id, 'text', 'en', 'drink a glass of water');
+  await fakeTranslation('consequence', row.id, 'text', 'en', 'drink a glass of water');
 
   const revealed = await api('GET', '/consequences/revealed?lang=en', { token: userToken });
   const mine = revealed.data.consequences.find((c) => c.id === row.id);
@@ -2534,7 +2536,7 @@ test('a Rata consequence reads in the language you picked, and editing a post dr
   // Editing a post changes what it says, so the rendering of the old
   // wording is now a translation of a sentence that no longer exists.
   const posted = await api('POST', '/admin/plaza-posts', { token: ADMIN, body: { type: 'announcement', text: 'às oito' } });
-  fakeTranslation('plaza_post', posted.data.id, 'text', 'en', 'at eight');
+  await fakeTranslation('plaza_post', posted.data.id, 'text', 'en', 'at eight');
   await api('PATCH', `/admin/plaza-posts/${posted.data.id}`, { token: ADMIN, body: { text: 'às nove' } });
 
   const after = (await api('GET', '/plaza-posts?lang=en', { token: userToken }))
@@ -2552,7 +2554,7 @@ test('Plaza chat translates too, and a wipe takes its translations with it', asy
   assert.equal(posted.status, 201);
 
   const msg = db.prepare('SELECT id FROM messages ORDER BY id DESC LIMIT 1').get();
-  fakeTranslation('message', msg.id, 'text', 'en', 'dinner is at eight');
+  await fakeTranslation('message', msg.id, 'text', 'en', 'dinner is at eight');
 
   const en = await api('GET', '/chat/messages?lang=en', { token: userToken });
   assert.equal(en.data.messages.at(-1).text, 'dinner is at eight');

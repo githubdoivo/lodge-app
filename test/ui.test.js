@@ -3201,6 +3201,7 @@ test('Memo: a guest can shoot an open moment, it shows in the shared feed, anoth
   if (!(await page.evaluate(() => typeof MediaRecorder !== 'undefined'))) {
     const chrome = await chromium.launch();
     const chromeContext = await chrome.newContext({ ...devices['iPhone 13'] });
+    await chromeContext.addInitScript(() => { try { localStorage.setItem('look', 'old'); } catch { /* blocked */ } });   // these tests walk the cottage, like every other context here
     openContexts.add({ close: async () => { await chromeContext.close(); await chrome.close(); } });
     adminContext = chromeContext;
   }
