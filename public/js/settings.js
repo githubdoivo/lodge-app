@@ -648,27 +648,22 @@ let allUsers = [];
 // phone it is a tap that simply does nothing.
 function wireUsersListOnce() {
   const list = $('users-list');
-  const toggleRow = (row) => {
-    const details = row.nextElementSibling;
-    const nowOpen = details.classList.toggle('hidden') === false;
-    row.setAttribute('aria-expanded', String(nowOpen));
-    const id = Number(row.dataset.rowToggle);
+  const toggleRow = (top) => {
+    const button = top.querySelector('[data-row-toggle]');
+    const nowOpen = top.nextElementSibling.classList.toggle('hidden') === false;
+    button.setAttribute('aria-expanded', String(nowOpen));
+    const id = Number(button.dataset.rowToggle);
     if (nowOpen) expandedUsers.add(id);
     else expandedUsers.delete(id);
   };
   list.addEventListener('click', (e) => {
-    // Not when the tap was really meant for something inside the row -
-    // renaming, or any of the buttons in the details below.
-    if (e.target.closest('[data-rename-user], button, [data-reveal-token]')) return;
-    const row = e.target.closest('[data-row-toggle]');
-    if (row && list.contains(row)) toggleRow(row);
-  });
-  list.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const row = e.target.closest('[data-row-toggle]');
-    if (!row || !list.contains(row)) return;
-    e.preventDefault();
-    toggleRow(row);
+    // The whole row opens it, except the name (that starts a rename). The
+    // arrow is the only real button: a row that was itself a button held
+    // the name's button inside it, which screen readers cannot tell apart,
+    // and its key handler swallowed every space typed into a new name.
+    if (e.target.closest('[data-rename-user], input')) return;
+    const top = e.target.closest('.user-row-top');
+    if (top && list.contains(top)) toggleRow(top);
   });
 }
 
@@ -685,12 +680,12 @@ function renderUsersList(users) {
   $('users-list').innerHTML = users.length
     ? users.map((u) => `
       <div class="user-row">
-        <div class="user-row-top" data-row-toggle="${u.id}" role="button" tabindex="0" aria-expanded="${expandedUsers.has(u.id)}">
+        <div class="user-row-top">
           <div class="user-row-name">
             <span class="user-row-name-text${isOwner ? ' name-edit' : ''}"${isOwner ? ` data-rename-user="${u.id}" data-current-name="${esc(u.name)}" role="button" tabindex="0"` : ''}>${esc(u.name)}</span>
             ${u.is_owner ? '<span class="badge role-owner">owner</span>' : u.is_admin ? '<span class="badge role-admin">admin</span>' : '<span class="badge role-user">user</span>'}
           </div>
-          <span class="user-row-chevron">›</span>
+          <button type="button" class="user-row-chevron" data-row-toggle="${u.id}" aria-expanded="${expandedUsers.has(u.id)}" aria-label="${esc(u.name)}: ${t('user_details')}"><span aria-hidden="true">›</span></button>
         </div>
         <div class="user-row-details${expandedUsers.has(u.id) ? '' : ' hidden'}">
           <div class="user-row-token censored" data-token="${esc(u.token)}" data-reveal-token role="button" tabindex="0">••••••••••••</div>

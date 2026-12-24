@@ -1842,13 +1842,23 @@ th { font-family: var(--body); text-transform: lowercase; letter-spacing: 0.12em
    to reveal its own key/actions instead. */
 .user-row-top { cursor: pointer; }
 .user-row-chevron {
+  /* a 44px target that takes no more room than the arrow did */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -14px -14px -14px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  letter-spacing: 0;
   color: var(--ink-soft);
   font-size: 1.2rem;
   line-height: 1;
-  transition: transform 0.15s ease;
   flex-shrink: 0;
 }
-.user-row-top[aria-expanded="true"] .user-row-chevron { transform: rotate(90deg); }
+button.user-row-chevron:hover, button.user-row-chevron:active { background: none; color: var(--ink); }
+.user-row-chevron span { display: inline-block; transition: transform 0.15s ease; }
+.user-row-chevron[aria-expanded="true"] span { transform: rotate(90deg); }
 .user-row-details { margin-top: 6px; }
 
 /* Click-to-rename a contestant or user (see loadContestants()/renderUsersList()). */
