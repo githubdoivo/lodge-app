@@ -247,7 +247,9 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
   -webkit-font-smoothing: antialiased;
 }
-* { touch-action: manipulation; }
+* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* no grey square on a tap (Ivo, 24 Dec 2026) */
+/* no scroll bar on a phone or tablet, on the page or in anything inside it; the page still scrolls (Ivo, 24 Dec 2026) */
+@media (pointer: coarse) { * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; } }
 
 /* The Settings tab carries no night theme, so it keeps the base palette -
    which is violet, while the base --clay is still the terracotta that

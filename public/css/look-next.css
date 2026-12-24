@@ -1,8 +1,8 @@
 /* lodge's new look (?look=next). Its rule: the app is a house, and a lit window is something happening. Every room has one strong colour,
    the colour of its window: flat ground, one ink, thick straight rules. By day the sky is blue and the round light above the roof is the sun;
    touch it and it is night: the rooms go dark and the ink takes the room's colour. All lowercase, as always. */
-@font-face { font-family: 'Young Serif'; src: url('/fonts/young-serif.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/hanken-grotesk.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'Young Serif'; src: url('/fonts/young-serif.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/hanken-grotesk.woff2') format('woff2'); font-weight: 400 800; font-display: block; }
 
 html[data-look="next"] { --bg: #a9dcf5; --fg: #123f2f; --land: #2c7a50; --wall: #c8402b; --dark: #12352a; --trim: #fff6e4; --moon: #ffd15c;
   --l-plaza: #fff0c9; --l-chat: #ffd15c; --l-memo: #8fd0ee; --l-rata: #ff9fc0; --l-outfit: #b7e07a; }
