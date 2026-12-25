@@ -1064,8 +1064,11 @@ export const translations = {
 
 export function getLang() {
   const stored = localStorage.getItem(LANG_KEY);
-  return stored === 'en' || stored === 'pt' ? stored : 'pt';
+  return stored === 'en' || stored === 'pt' ? stored : firstLang(location.hostname, navigator.language);
 }
+
+// The party speaks Portuguese. The public demo is visited by anyone, so there the first visit follows the browser (25 Dec 2026).
+export const firstLang = (host, browser) => (/^lodge-demo\./.test(host) && !/^pt/i.test(browser || '') ? 'en' : 'pt');
 
 export function setLang(lang) {
   localStorage.setItem(LANG_KEY, lang);
