@@ -12,6 +12,7 @@ pdfkit = "pdfkit/js/pdfkit.standalone.js"
 
 [assets]
 directory = "./public"
+not_found_handling = "404-page"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
