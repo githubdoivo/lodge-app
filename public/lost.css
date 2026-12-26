@@ -1,0 +1,15 @@
+/* page not found: written by ~/bin/lost-page */
+@font-face { font-family: "Young Serif"; src: url("/fonts/young-serif.woff2") format("woff2"); font-display: block; font-weight: 100 900; }
+:root { --paper: #a9dcf5; --ink: #123f2f; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #a9dcf5; --ink: #123f2f; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #a9dcf5; --ink: #123f2f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+main { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); font: 500 1.2rem/1.45 "Young Serif", system-ui, sans-serif; }
+.name { margin: 0; font-size: 1.15rem; }
+h1 { margin: 0; max-width: 12ch; font-size: clamp(3.4rem, 15vw, 9rem); line-height: 1.04; font-weight: 700; text-wrap: balance; overflow-wrap: break-word; }
+.why { margin: 0 0 20px; max-width: 34ch; text-wrap: balance; }
+a { display: inline-flex; align-items: center; min-height: 56px; padding: 10px 26px; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 1.15rem; }
+a:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) { a:hover { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); } }
+@media (max-height: 460px) { h1 { font-size: 2.6rem; max-width: none; } }
