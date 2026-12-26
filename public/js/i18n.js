@@ -297,6 +297,11 @@ export const translations = {
     modal_cancel: 'cancelar',
     modal_confirm: 'confirmar',
     tab_settings: 'Settings',
+    // names of the icon buttons, for whoever hears the page
+    label_lang: 'mudar a língua',
+    label_theme: 'mudar entre claro e escuro',
+    label_settings: 'definições',
+    label_back: 'voltar',
     user_control_title: 'Contas',
     user_name_ph: 'Procura ou cria uma conta...',
     create_user: 'Criar',
@@ -820,6 +825,11 @@ export const translations = {
     modal_cancel: 'cancel',
     modal_confirm: 'confirm',
     tab_settings: 'Settings',
+    // names of the icon buttons, for whoever hears the page
+    label_lang: 'change language',
+    label_theme: 'switch light and dark',
+    label_settings: 'settings',
+    label_back: 'back',
     user_control_title: 'Accounts',
     user_name_ph: 'Search or create an account...',
     create_user: 'Create',

@@ -76,7 +76,9 @@ test('the front door: the key still signs in, the wrong one still says so, and t
   await page.fill('#token-input', 'not-a-key'); await page.click('#login-submit-btn'); await page.waitForFunction(() => document.getElementById('login-error').textContent.trim(), null, { timeout: WAIT });
   await page.click('#login-lang-toggle'); assert.equal(await page.locator('.hello').textContent(), 'welcome');
   await page.fill('#token-input', w.ownerKey); await page.click('#login-submit-btn'); await page.waitForSelector('.house .window', { timeout: WAIT }); assert.match(await page.locator('.house-say').textContent(), /the house is asleep/);
-  await page.locator('#lang-toggle').click(); assert.match(await page.locator('.house-say').textContent(), /a casa dorme/); await page.context().close();
+  await page.locator('#lang-toggle').click(); assert.match(await page.locator('.house-say').textContent(), /a casa dorme/);
+  // the icon buttons are heard in the person's language too (26 Dec 2026: Language and Settings in a Portuguese page)
+  assert.deepEqual(await Promise.all(['lang-toggle', 'theme-toggle', 'settings-link'].map((id) => page.locator('#' + id).getAttribute('aria-label'))), ['mudar a língua', 'mudar entre claro e escuro', 'definições']); await page.context().close();
 });
 
 test('the sun is the switch for the night, and the whole page follows', async () => {
