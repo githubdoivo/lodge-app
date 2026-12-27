@@ -110,7 +110,7 @@ export const translations = {
     err_no_dedications: 'ainda não há mensagens para juntar.',
     chat_title: 'conversa aberta',
     chat_help: 'só ficam as 15 mensagens mais recentes.',
-    chat_ph: 'escreve uma mensagem...',
+    chat_ph: 'escreve uma mensagem',
     chat_send: 'partilhar',
     chat_empty: 'ninguém está a falar ainda??',
     // Memo - notificações aleatórias, 5x por dia, para captar um momento

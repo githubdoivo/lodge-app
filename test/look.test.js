@@ -185,3 +185,11 @@ test('the video player is ours: the picture plays and stops, the bar moves it, a
   for (const s of ['.ov-bar', '.ov-full']) assert.ok((await box.locator(s).boundingBox()).height >= 44, s);
   assert.deepEqual(page.errors, []); await page.context().close(); w.db.prepare('DELETE FROM memo_recaps WHERE day = ?').run(day); quiet();
 });
+test('what is chosen is the window with the light on, day and night, and the button is a door', async () => {   // Ivo, 27 Dec 2026: each app is one whole world
+  const page = await open(); await page.locator('[data-window=outfit]').click(); await page.locator('#theme-switch button.active').waitFor({ timeout: WAIT });
+  const look = () => page.evaluate(() => { const lum = (c) => { const n = document.createElement('canvas').getContext('2d'); n.fillStyle = c; n.fillRect(0, 0, 1, 1); const v = [...n.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const one = (b) => { const s = getComputedStyle(b), a = lum(s.color), g = lum(s.backgroundColor); return { g, read: (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05) }; };
+    return { on: one(document.querySelector('#theme-switch button.active')), off: one(document.querySelector('#theme-switch button:not(.active)')) }; });
+  for (let i = 0; i < 2; i++) { const s = await look(); assert.ok((s.on.g + 0.05) / (s.off.g + 0.05) > 3, JSON.stringify(s)); assert.ok(s.on.read > 4.5 && s.off.read > 4.5, JSON.stringify(s)); if (!i) { await page.evaluate(() => document.documentElement.classList.toggle('mode-dark')); await page.waitForTimeout(400); } }
+  assert.deepEqual(page.errors, []); await page.context().close();
+});
