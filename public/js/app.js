@@ -11,6 +11,7 @@ import { resizePhotoToJpeg } from './photo.js';
 import { passkeySupported, createPasskey, usePasskey, browserError } from './passkey.js';
 import { NEXT, makeHouse } from './house.js';
 import { linkMark, medalMark, crownMark } from './icons.js';
+import { playerHtml } from './player.js';
 
 // An installed iOS PWA keeps its WKWebView alive in the background rather
 // than doing a real fresh load every time you reopen it - the OS restores
@@ -861,7 +862,7 @@ function renderMemoFeed() {
   }
   $('memo-feed').innerHTML = memoFeedCache.map((u) => {
     const preview = u.kind === 'video'
-      ? `<video class="memo-feed-thumb" src="${memoUploadUrl(u.id)}" muted controls></video>`
+      ? playerHtml(memoUploadUrl(u.id), 'memo-feed-thumb')
       : `<img class="memo-feed-thumb${u.flipped ? ' flipped' : ''}" src="${memoUploadUrl(u.id)}" alt="" />`;
     // Your own photo only. iOS mirrors the front camera in its own Camera
     // app but not in a web capture, so a selfie shot here arrives the
@@ -1106,7 +1107,7 @@ function renderPlazaPost(post) {
         ${pinnedBadge}
         ${photoHtml}
         <p class="podium-night">${esc(formatEuDate(post.text))}</p>
-        <video class="wall-video-player" controls preload="none" src="${memoRecapUrl(post.text)}"></video>
+        ${playerHtml(memoRecapUrl(post.text), 'wall-video-player', 'none')}
         <p class="plaza-byline">${esc(byline)}</p>
       </article>`;
   }

@@ -168,3 +168,20 @@ test('links, medals and the crown are drawn, never the phone\'s emoji; an emoji 
   }
   quiet();
 });
+
+test('the video player is ours: the picture plays and stops, the bar moves it, and no page asks the browser for its own controls', async () => {
+  const { execFileSync } = await import('node:child_process'), { readFileSync, readdirSync, unlinkSync } = await import('node:fs'), { tmpdir } = await import('node:os');
+  for (const f of readdirSync('public/js')) assert.doesNotMatch(readFileSync(`public/js/${f}`, 'utf8'), /<(video|audio)[^>]*\scontrols/, f);
+  quiet(); const day = '2026-08-30', file = `${tmpdir()}/lodge-look-${process.pid}.mp4`;
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=180x320:d=6', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file]);
+  await w.FILES.put('look-recap.mp4', readFileSync(file), { httpMetadata: { contentType: 'video/mp4' } }); unlinkSync(file);
+  w.db.prepare('INSERT INTO memo_recaps (day, file_path, mime_type, file_size) VALUES (?, ?, ?, ?)').run(day, 'look-recap.mp4', 'video/mp4', 1000);
+  w.db.prepare("INSERT INTO plaza_posts (author_id, type, text) VALUES (1, 'video', ?)").run(day);
+  const page = await open(); await page.locator('[data-window=plaza]').click(); const box = page.locator('.own-video'), tap = box.locator('.ov-tap'); await tap.waitFor({ timeout: WAIT });
+  assert.equal(await tap.getAttribute('aria-label'), 'ver o vídeo'); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/lodge-video.png`, fullPage: true });
+  await tap.click(); await page.waitForFunction(() => document.querySelector('.own-video video').currentTime > 0.1, null, { timeout: WAIT }).catch(async () => assert.fail(await page.evaluate(async () => { const v = document.querySelector('.own-video video'), r = await fetch(v.src, { headers: { Range: 'bytes=0-1' } }); return JSON.stringify({ err: v.error?.message, code: v.error?.code, net: v.networkState, ready: v.readyState, paused: v.paused, t: v.currentTime, status: r.status, type: r.headers.get('content-type'), range: r.headers.get('content-range') }); }))); assert.equal(await tap.getAttribute('aria-label'), 'parar o vídeo');
+  await tap.click(); assert.equal(await box.locator('video').evaluate((v) => v.paused), true);
+  await box.locator('.ov-bar').evaluate((b) => { b.value = 500; b.dispatchEvent(new Event('input', { bubbles: true })); }); assert.ok(Math.abs(await box.locator('video').evaluate((v) => v.currentTime / v.duration) - 0.5) < 0.05);
+  for (const s of ['.ov-bar', '.ov-full']) assert.ok((await box.locator(s).boundingBox()).height >= 44, s);
+  assert.deepEqual(page.errors, []); await page.context().close(); w.db.prepare('DELETE FROM memo_recaps WHERE day = ?').run(day); quiet();
+});

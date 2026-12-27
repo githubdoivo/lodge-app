@@ -31,7 +31,7 @@ html[data-look="next"] body {
   & .view { padding: 0 24px 60px; } & #app { position: relative; }
 
   /* the bar */
-  & .topbar { border: 0; margin: 0; padding: calc(6px + env(safe-area-inset-top)) 0 0; gap: 0; flex-wrap: nowrap; min-height: 56px; } & .topbar-actions { gap: 4px; flex-wrap: nowrap; margin-right: -10px; } & .icon-btn { color: var(--fg) !important; } & .icon-btn svg { width: 23px; height: 23px; } & .lang-toggle { font: 700 18px 'Hanken Grotesk', sans-serif; }
+  & .topbar { border: 0; margin: 0; padding: calc(6px + env(safe-area-inset-top)) 0 0; gap: 0; flex-wrap: nowrap; min-height: 56px; } & .topbar-actions { gap: 4px; flex-wrap: nowrap; margin-right: -10px; } & .icon-btn { color: var(--fg) !important; transition: none; } & .icon-btn svg { width: 23px; height: 23px; } & .lang-toggle { font: 700 18px 'Hanken Grotesk', sans-serif; }
   & .brand .brand-name { font: 400 clamp(50px, 14.6vw, 60px)/1 'Young Serif', serif; letter-spacing: -.045em; -webkit-text-stroke: 0; color: var(--fg); }
   & .to-house { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-left: -4px; padding: 0 8px 0 0; border: 0; background: none; color: var(--fg); font: 700 19px 'Hanken Grotesk', sans-serif; letter-spacing: 0; cursor: pointer; } & .to-house:hover { background: none; color: var(--fg); opacity: 1; } & .to-house svg { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
   & .room-name { font: 400 clamp(72px, 23vw, 104px)/.92 'Young Serif', serif; letter-spacing: -.055em; margin: 18px 0 14px -4px; outline: 0 !important; }

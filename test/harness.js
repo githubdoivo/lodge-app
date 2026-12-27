@@ -46,7 +46,13 @@ function r2() {
   return {
     files,
     put: async (key, body, opts = {}) => { const b = new Uint8Array(body instanceof ArrayBuffer ? body : await new Response(body).arrayBuffer()); files.set(key, { body: b, meta: opts.httpMetadata || {}, at: new Date() }); return { key }; },
-    get: async (key) => (files.has(key) ? obj(key, files.get(key)) : null),
+    // with a Range header it gives the piece asked for, as R2 does: a video does not play in Safari without it
+    get: async (key, { range } = {}) => {
+      if (!files.has(key)) return null;
+      const v = files.get(key), o = obj(key, v), m = range?.get?.('range')?.match(/^bytes=(\d+)-(\d*)$/); if (!m) return o;
+      const offset = Number(m[1]), end = Math.min(m[2] ? Number(m[2]) : o.size - 1, o.size - 1);
+      return { ...o, range: { offset, length: end - offset + 1 }, body: new Response(v.body.slice(offset, end + 1)).body };
+    },
     head: async (key) => (files.has(key) ? obj(key, files.get(key)) : null),
     delete: async (keys) => { for (const k of [].concat(keys)) files.delete(k); },
     list: async ({ prefix = '' } = {}) => ({ objects: [...files.keys()].filter((k) => k.startsWith(prefix)).map((k) => obj(k, files.get(k))), truncated: false }),
