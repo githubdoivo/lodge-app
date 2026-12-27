@@ -11,3 +11,4 @@
   document.documentElement.dataset.look = 'next';
   document.documentElement.dataset.room = /settings/.test(location.pathname) ? 'settings' : 'home';
 })();
+addEventListener("touchstart", () => {}, { passive: true });   // own-controls: an iPhone lets a button answer the finger only when the page listens

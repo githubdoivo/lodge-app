@@ -3479,4 +3479,10 @@ input[type="search"] { appearance: none; -webkit-appearance: none; }
 ::-webkit-resizer { background: linear-gradient(135deg, transparent 55%, var(--ctl) 56%); }
 :is(input, select, textarea):-webkit-autofill { -webkit-text-fill-color: var(--ctl); transition: background-color 99999s; }
 @media (forced-colors: active) { select:not([multiple], [size]) { appearance: auto !important; background-image: none !important; } input[type="range"], progress { appearance: auto; } }
+/* the finger is answered: what you press gives way a little, never a rectangle. Touch only: with a mouse a shrinking edge can lose the click */
+@media (pointer: coarse) {
+  :where(button, summary, a) { transition: scale .14s ease-out; }
+  :is(button, summary, a):active:not(:disabled, [aria-disabled="true"]) { scale: .96; }
+  @media (prefers-reduced-motion: reduce) { :is(button, summary, a):active:not(:disabled, [aria-disabled="true"]) { scale: none; opacity: .7 !important; } }
+}
 /* end of own controls */
