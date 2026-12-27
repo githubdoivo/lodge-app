@@ -8,7 +8,7 @@ import { showAlert, showConfirm } from './modal.js';
 import { oneAtATime } from './oneAtATime.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { formatEuDate, formatEuDateTime, formatTimeInZone } from './time.js';
-import { iconButton, LEAD_ICONS, ICONS } from './icons.js';
+import { iconButton, LEAD_ICONS, ICONS, linkMark, medalMark, crownMark } from './icons.js';
 import { passkeySupported, createPasskey, browserError } from './passkey.js';
 
 // See the matching comment in app.js - stops an installed iOS PWA from
@@ -1992,12 +1992,11 @@ const PLAZA_ADMIN_BADGE = {
 function adminPodiumSummary(p) {
   let snap;
   try { snap = JSON.parse(p.text); } catch { return ''; }
-  const medal = { 1: '🥇', 2: '🥈', 3: '🥉' };
   const rows = (snap.podium ?? [])
-    .map((r) => `<li><span>${medal[r.rank] ?? ''} ${esc(r.name)}</span> <strong>${r.votes}</strong></li>`)
+    .map((r) => `<li><span>${medalMark(r.rank)} ${esc(r.name)}</span> <strong>${r.votes}</strong></li>`)
     .join('');
   const cong = snap.congeniality
-    ? `<li><span>👑 ${esc(snap.congeniality.name)}</span> <strong>${snap.congeniality.votes}</strong></li>`
+    ? `<li><span>${crownMark()} ${esc(snap.congeniality.name)}</span> <strong>${snap.congeniality.votes}</strong></li>`
     : '';
   return `<p class="muted" style="margin:8px 0 0">${esc(t(`theme_${snap.night}`))}</p>
     <ul class="admin-post-options">${rows}${cong}</ul>`;
@@ -2108,7 +2107,7 @@ function renderPlazaPosts(posts) {
         </ul>` : ''}
         ${p.type === 'links' ? `
         <ul class="admin-post-options">
-          ${(p.links ?? []).map((l) => `<li><span>${l.emoji ? `${esc(l.emoji)} ` : ''}${esc(l.label)}</span> <span class="muted">${esc(l.url)}</span></li>`).join('')}
+          ${(p.links ?? []).map((l) => `<li><span>${l.emoji ? `${linkMark(l.emoji, esc)} ` : ''}${esc(l.label)}</span> <span class="muted">${esc(l.url)}</span></li>`).join('')}
         </ul>` : ''}
         ${/* Below the body, the way the same post reads on the Wall itself
               (see renderPlazaPost() in app.js) - who wrote it is a footnote

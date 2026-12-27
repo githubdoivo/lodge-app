@@ -104,3 +104,39 @@ export function iconButton(icon, label, attrs = '', extraClass = '') {
   return `<button type="button" class="icon-action${extraClass ? ` ${extraClass}` : ''}" `
     + `aria-label="${label}" title="${label}" ${attrs}>${ICONS[icon]}</button>`;
 }
+
+/**
+ * The pictures beside a link, the medals and the crown, drawn by the same hand as the house: one flat ink, no phone emoji
+ * (Ivo, 27 Dec 2026: "os emojis da apple já não combinam"). What is stored stays the emoji the admin typed; it only chooses
+ * the drawing, and one without a drawing gets the chain. The painted cottage (?look=old) keeps its emoji.
+ */
+const HOUSE = typeof document !== 'undefined' && document.documentElement.dataset.look === 'next';
+const solid = (paths) => `<svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paths}</svg>`;
+const cut = 'fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const DRAWN = {
+  form: solid(`<path d="M4 2h16v20H4z"/><path ${cut} d="M8 8h8M8 12h8M8 16h5"/>`),
+  house: solid('<path d="M12 2L1.500 11.500H5V22h5v-6h4v6h5V11.500h3.500z"/>'),
+  music: solid('<path d="M8 3l13-2v15.500a3.700 3.500 0 1 1-3-3.400V6.500L11 7.600V19a3.700 3.500 0 1 1-3-3.400z"/>'),
+  camera: solid(`<path d="M7.500 6L9 3h6l1.500 3H23v15H1V6z"/><circle cx="12" cy="13" r="4" ${cut}/>`),
+  link: `<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14L14 10M8 10.500L5.200 13.300a3.900 3.900 0 0 0 5.500 5.500L13.500 16M10.500 8l2.800-2.800a3.900 3.900 0 0 1 5.500 5.500L16 13.500"/></svg>`,
+  pin: solid('<path d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z"/><circle cx="12" cy="9" r="3" fill="var(--bg)"/>'),
+  car: solid('<path d="M5 5h14l3 7v7h-3v2h-4v-2H9v2H5v-2H2v-7z"/><path fill="var(--bg)" d="M6.500 7.500h11l1.500 4H5zM5 14h3v2H5zM16 14h3v2h-3z"/>'),
+  food: solid('<path d="M3 2h2v6h1V2h2v6h1V2h2v8l-2.500 2V22h-3V12L3 10zM15 2q6 1 6 11h-3v9h-3z"/>'),
+  day: solid(`<path d="M2 4h4V1h3v3h6V1h3v3h4v18H2z"/><path ${cut} d="M6 10h12"/><path fill="var(--bg)" d="M6 13h4v4H6z"/>`),
+  gift: solid(`<path d="M2 7h20v5H2zM3.500 13.500h17V22h-17z"/><path d="M12 7C8 7 5 6 6 3.500S11 2 12 7c1-5 5-6 6-3.500S16 7 12 7z"/><path ${cut} d="M12 8v14"/>`),
+};
+const FROM = { form: '📃📄📋📝🧾🗒✍', house: '🏠🏡🏘🏰🛖', music: '🎹🎵🎶🎧🎤🎸🎼', camera: '📷📸🎞🖼🎥📹', pin: '📍📌🗺🧭', car: '🚗🚙🚕🚌🚆✈', food: '🍽🍴🍕🍔🍷🍻🍺🥂🍰🎂', day: '📅📆🗓⏰🕐', gift: '🎁🎀💝' };
+const plain = (e) => String(e ?? '').replace(/\uFE0F/g, '').trim();
+export function linkMark(emoji, esc) {
+  if (!plain(emoji)) return '';
+  if (!HOUSE) return esc(emoji);
+  const first = [...plain(emoji)][0];
+  return DRAWN[Object.keys(FROM).find((k) => [...FROM[k]].includes(first)) ?? 'link'];
+}
+const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
+export function medalMark(rank) {
+  if (!MEDAL[rank]) return '';
+  if (!HOUSE) return MEDAL[rank];
+  return solid(`<path d="M5 1h5l2 5 2-5h5l-4 9H9z"/><circle cx="12" cy="15.500" r="8"/><text x="12" y="19.500" text-anchor="middle" font-size="11" font-weight="800" fill="var(--bg)">${Number(rank)}</text>`);
+}
+export const crownMark = () => (HOUSE ? solid('<path d="M2 20V6l5.500 5L12 3l4.500 8L22 6v14z"/>') : '👑');

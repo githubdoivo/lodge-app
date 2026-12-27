@@ -86,7 +86,7 @@ function wallStmts(DB) {
   stmts.push(post('poll', 'Qual foi o melhor momento da noite até agora?'));
   ['Rata', 'Snatch', 'Plaza', 'Ainda não sei'].forEach((label, i) =>
     stmts.push(DB.prepare(`INSERT INTO plaza_poll_options (post_id, label, position) VALUES (${last}, ?, ?)`).bind(label, i)));
-  stmts.push(post('links', 'useful links 🔗'));
+  stmts.push(post('links', 'links úteis'));
   SAMPLE_LINKS.forEach(([emoji, label, url], i) =>
     stmts.push(DB.prepare(`INSERT INTO plaza_link_items (post_id, emoji, label, url, position) VALUES (${last}, ?, ?, ?, ?)`).bind(emoji, label, url, i)));
   return stmts;

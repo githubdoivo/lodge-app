@@ -10,6 +10,7 @@ import { formatHourInZone, formatEuDate } from './time.js';
 import { resizePhotoToJpeg } from './photo.js';
 import { passkeySupported, createPasskey, usePasskey, browserError } from './passkey.js';
 import { NEXT, makeHouse } from './house.js';
+import { linkMark, medalMark, crownMark } from './icons.js';
 
 // An installed iOS PWA keeps its WKWebView alive in the background rather
 // than doing a real fresh load every time you reopen it - the OS restores
@@ -1073,7 +1074,7 @@ function renderPlazaPost(post) {
     try { snap = JSON.parse(post.text); } catch { return ''; }
     const rows = (snap.podium ?? []).map((r) => `
       <li class="podium-row">
-        <span class="podium-medal" aria-hidden="true">${MEDAL_EMOJI[r.rank] ?? ''}</span>
+        <span class="podium-medal" aria-hidden="true">${medalMark(r.rank)}</span>
         ${r.hasPhoto ? `<img class="podium-photo" src="${photoUrl(r.id)}" alt="" />` : '<span class="podium-photo podium-photo-empty"></span>'}
         <span class="podium-name">${esc(contestantLabel(r))}</span>
         <span class="votes">${r.votes} ${t(r.votes === 1 ? 'vote_one' : 'votes_short')}</span>
@@ -1081,7 +1082,7 @@ function renderPlazaPost(post) {
     const cong = snap.congeniality
       ? `<div class="podium-congeniality">
            <h3>${esc(t('congeniality_title'))}</h3>
-           <p class="congeniality-winner">👑 ${esc(snap.congeniality.name)}</p>
+           <p class="congeniality-winner">${crownMark()} ${esc(snap.congeniality.name)}</p>
          </div>`
       : '';
     return `
@@ -1126,7 +1127,7 @@ function renderPlazaPost(post) {
     // link. Only the words are the link, and only the words are underlined.
     const rows = (post.links ?? []).map((l) => `
       <li>
-        ${l.emoji ? `<span class="plaza-link-emoji" aria-hidden="true">${esc(l.emoji)}</span>` : ''}
+        ${l.emoji ? `<span class="plaza-link-emoji" aria-hidden="true">${linkMark(l.emoji, esc)}</span>` : ''}
         <a class="plaza-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>
       </li>`).join('');
     return `
@@ -1804,10 +1805,6 @@ function contestantLabel(c) {
   return `${c.name} (${who})`;
 }
 
-// Podium flourish for the results reveal - requested explicitly, unlike the
-// rest of the app which stays emoji-free by default.
-const MEDAL_EMOJI = { 1: '🥇', 2: '🥈', 3: '🥉' };
-
 // Last response per night. Switching nights repaints the theme instantly
 // and then waits on the network for the cards, so for a beat you saw the
 // previous night's content already wearing the new night's colours. With
@@ -1928,7 +1925,7 @@ function renderVotes(data, night) {
       // a photo once its contestant is actually in this results array, see
       // GET /outfit/contestants/:id/photo).
       list.innerHTML = results.map((r) => {
-        const medal = MEDAL_EMOJI[r.rank] ? `${MEDAL_EMOJI[r.rank]} ` : '';
+        const medal = medalMark(r.rank) ? `${medalMark(r.rank)} ` : '';
         const name = esc(contestantLabel(r));
         const label = data.resultsPhase === 'all' ? `${medal}${name}` : `${medal}${t(`rank_${r.rank}`)} · ${name}`;
         const photo = r.hasPhoto ? `<img class="entry-photo-preview" src="${photoUrl(r.id)}" alt="" />` : '';
@@ -1967,7 +1964,7 @@ function renderCongeniality(c) {
 
   if (c.status === 'revealed') {
     area.innerHTML = c.winner
-      ? `<p class="congeniality-winner">👑 ${esc(c.winner.name)}</p>
+      ? `<p class="congeniality-winner">${crownMark()} ${esc(c.winner.name)}</p>
          <p class="muted">${c.winner.votes} ${t(c.winner.votes === 1 ? 'vote_one' : 'votes_short')}</p>`
       : `<p class="muted">${t('congeniality_no_winner')}</p>`;
     return;

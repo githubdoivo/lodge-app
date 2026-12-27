@@ -4,7 +4,7 @@
 @font-face { font-family: 'Young Serif'; src: url('/fonts/young-serif.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/hanken-grotesk.woff2') format('woff2'); font-weight: 400 800; font-display: block; }
 
-html[data-look="next"] { --bg: #a9dcf5; --fg: #123f2f; --land: #2c7a50; --wall: #c8402b; --dark: #12352a; --trim: #fff6e4; --moon: #ffd15c;
+html[data-look="next"] { --bg: #a9dcf5; --fg: #123f2f; --land: #2c7a50; --wall: #c8402b; --dark: #12352a; --trim: #fff6e4; --moon: #ffd15c; --asleep: #5e9a80;
   --l-plaza: #fff0c9; --l-chat: #ffd15c; --l-memo: #8fd0ee; --l-rata: #ff9fc0; --l-outfit: #b7e07a; }
 html[data-look="next"].mode-dark { --bg: #123f2f; --fg: #fff6e4; --land: #0a241b; --wall: #b5371f; --dark: #0c2a20; --moon: #fff6e4; }
 html[data-look="next"][data-room="plaza"] { --bg: #b8361f; --fg: #fff0d6; } html[data-look="next"].mode-dark[data-room="plaza"] { --bg: #380f08; --fg: #ffc0ae; }
@@ -51,7 +51,7 @@ html[data-look="next"] body {
   & #offline-banner { background: var(--fg); color: var(--bg); border-radius: 0; }
 
   /* which things belong to the house and which to a room */
-  & :is(.house, .house-say, .house-ground) { display: none; } &[data-room="home"] { & :is(.tab-panel, .to-house, .room-name) { display: none; } }
+  & :is(.house, .house-say, .house-ground) { display: none; } &[data-room="home"] { & :is(.tab-panel, .to-house, .room-name, .room-thing) { display: none; } }
   &:not([data-room="home"], [data-room="settings"]) .brand { display: none; }
   &[data-room="settings"] { & .brand .brand-name { font-size: clamp(27px, 8.4vw, 38px); } & .topbar { margin-bottom: 26px; } }
 }
@@ -60,7 +60,17 @@ html[data-look="next"] body {
 [data-look="next"] { & .house-drawing { display: block; width: 100%; height: 100%; }
   & .h-wall { fill: var(--wall); } & .h-dark, & .h-glass { fill: var(--dark); } & .h-line { fill: none; stroke: var(--trim); stroke-width: 13; stroke-linejoin: round; stroke-linecap: round; } & .h-bar { stroke: var(--trim); stroke-width: 5; } & .h-frame { fill: none; stroke: var(--trim); stroke-width: 9; }
   & .h-post { fill: var(--trim); } & .h-leaf { fill: #0f5b43; } & .h-knob { fill: #ffd15c; } & .h-door.is-lit .h-leaf { fill: #ffd15c; } & .h-door.is-lit .h-knob { fill: #12352a; }
-  & .h-plaza.is-lit .h-glass { fill: var(--l-plaza); } & .h-plaza .h-in { fill: #c8402b; } & .h-chat.is-lit .h-glass { fill: var(--l-chat); } & .h-chat .h-in { fill: #7a3410; } & .h-memo.is-lit .h-glass { fill: var(--l-memo); } & .h-memo .h-in { fill: #0b2a3d; } & .h-rata.is-lit .h-glass { fill: var(--l-rata); } & .h-rata .h-in { fill: #7c1d45; color: #7c1d45; } & .h-outfit.is-lit .h-glass { fill: var(--l-outfit); } & .h-outfit .h-in { fill: #2c5210; }
+/* the object in each window: asleep it is a shape in the dark; lit, it has the room's colours */
+  & .h-in { --ink-in: var(--asleep); --second: var(--asleep); --cut: var(--dark); fill: var(--ink-in); color: var(--ink-in); }
+  & .h-plaza.is-lit { & .h-glass { fill: var(--l-plaza); } & .h-in { --ink-in: #c8402b; --second: #1f6f5c; --cut: var(--l-plaza); } }
+  & .h-chat.is-lit { & .h-glass { fill: var(--l-chat); } & .h-in { --ink-in: #7a3410; --second: #c8402b; --cut: var(--l-chat); } }
+  & .h-memo.is-lit { & .h-glass { fill: var(--l-memo); } & .h-in { --ink-in: #0b2a3d; --second: #c8402b; --cut: var(--l-memo); } }
+  & .h-rata.is-lit { & .h-glass { fill: var(--l-rata); } & .h-in { --ink-in: #7c1d45; --second: #fff0c9; --cut: var(--l-rata); } & .c-line { stroke: #7c1d45; } }
+  & .h-outfit.is-lit { & .h-glass { fill: var(--l-outfit); } & .h-in { --ink-in: #2c5210; --second: #ffd15c; --cut: var(--l-outfit); } }
+  & :is(.h-in, .room-thing) { & .c { fill: var(--cut); } & .a { fill: var(--second); } & .c-line { fill: none; stroke: var(--cut); stroke-width: 5; stroke-linecap: round; } & .edge { stroke: var(--cut); stroke-width: 5; paint-order: stroke; } }
+  /* and the same object, big, inside the room it belongs to: it stands on the first thick line */
+  & .room-thing { --cut: var(--bg); --second: color-mix(in srgb, var(--fg) 62%, var(--bg)); float: right; height: 104px; margin: 2px 0 0 6px; fill: var(--fg); color: var(--fg); & svg { display: block; height: 100%; width: auto; overflow: visible; } } & :is(.card, .plaza-feed) { clear: both; } &[data-room="memo"] .room-thing svg { margin: -14px -18px 0 0; height: 128px; } & .theme-switch { margin-left: 0; margin-right: auto; }
+  & .mark { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.24em; font-family: 'Hanken Grotesk', sans-serif; } & .plaza-link-emoji { display: grid; font-size: 24px; }
 }
 [data-look="next"][data-room="home"] {
   & #app:not(.hidden) { max-width: none; min-height: 100vh; min-height: 100svh; padding: 0; display: flex; flex-direction: column; overflow-x: clip; }

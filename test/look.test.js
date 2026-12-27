@@ -142,3 +142,29 @@ test('a double tap never zooms the page, two fingers still can, on the old look 
 test('the icon and the Home Screen card are the red house in either look', async () => {
   for (const look of ['', '?look=old']) { const page = await open({ look }); const hrefs = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((n) => n.href)); assert.ok(hrefs.length >= 4); for (const h of hrefs) { assert.doesNotMatch(h, /next/); assert.equal((await fetch(h)).status, 200, h); } await page.context().close(); }
 });
+
+test('every window shows what its room is for, asleep or lit, and the same object waits inside', async () => {
+  quiet(); const page = await open(); assert.deepEqual(await lit(page), []);
+  for (const id of ['plaza', 'chat', 'memo', 'rata', 'outfit']) {
+    assert.ok(await page.locator(`.house .h-${id} .h-in path`).count() > 0, `${id} is an empty window`);
+    // nothing of the object is hidden behind the frame
+    assert.equal(await page.evaluate((k) => { const g = document.querySelector(`.house .h-${k}`), f = g.querySelector('.h-frame').getBoundingClientRect(); return [...g.querySelectorAll('.h-in path')].every((p) => { const b = p.getBoundingClientRect(); return b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom; }); }, id), true, id);
+    await page.locator(`[data-window=${id}]`).click(); assert.equal(await page.locator('.room-thing svg').isVisible(), true, id); await page.locator('.to-house').click();
+  }
+  await page.context().close();
+});
+
+test('links, medals and the crown are drawn, never the phone\'s emoji; an emoji without a drawing gets the chain', async () => {
+  quiet();
+  w.db.prepare("INSERT INTO plaza_posts (author_id, type, text) VALUES (1, 'podium', ?)").run(JSON.stringify({ night: 'swamp', podium: [1, 2, 3].map((rank) => ({ id: 900 + rank, rank, name: 'musgo', votes: 3 })), congeniality: { name: 'alice', votes: 4 } }));
+  w.db.prepare("INSERT INTO plaza_posts (author_id, type, text) VALUES (1, 'links', 'links úteis')").run();
+  ['📃', '🍽️', '🦄', '<img src=x>', ''].forEach((e, i) => w.db.prepare("INSERT INTO plaza_link_items (post_id, emoji, label, url, position) VALUES ((SELECT MAX(id) FROM plaza_posts), ?, 'sítio', 'https://example.com', ?)").run(e, i));
+  for (const path of ['/', '/settings.html']) {
+    const page = await open({ path }); if (path === '/') await page.locator('[data-window=plaza]').click();
+    const box = path === '/' ? '.plaza-feed' : '#admin-content'; await page.waitForSelector(path === '/' ? '.plaza-link-emoji svg' : `${box} svg.mark`, { state: 'attached', timeout: WAIT });
+    assert.doesNotMatch(await page.locator(box).textContent(), /\p{Extended_Pictographic}/u, path);
+    if (path === '/') { assert.equal(await page.locator('.plaza-link-emoji svg').count(), 4); assert.equal(await page.locator('.podium-medal svg').count(), 3); assert.equal(await page.locator('.congeniality-winner svg').count(), 1); assert.equal(await page.locator('.plaza-feed img').count(), 0); }
+    assert.deepEqual(page.errors, []); await page.context().close();
+  }
+  quiet();
+});
