@@ -5,6 +5,7 @@
 // a passkey step, and /auth/passkey/finish opens a session (s.<hex>). On the
 // demo nobody needs it, so anyone may add Face ID to the account they use and
 // sign in with it; the daily reset removes it with the people (ON DELETE CASCADE).
+import { clientIp, lockedFor, countFail, tooMany } from './workerRateLimit.js';
 import { b64u, unb64u, readAttestation, derToRaw, siteOfUrl, originOk } from './webauthn.js';
 
 const CHALLENGE_MS = 5 * 60 * 1000;
@@ -109,8 +110,12 @@ export function addPasskeyRoutes({ routes, writes, writeDyn, publicKeys, json, h
   // can be added this way only while the account has none.
   writes['POST /api/auth/passkey/finish'] = async (ctx) => {
     const token = (typeof ctx.body.token === 'string' ? ctx.body.token : '').trim().toLowerCase();
+    // A key tried here is a guess like any sign-in: same budget, same answer during the lock-out.
+    const ip = clientIp(ctx.request);
+    const wait = await lockedFor(ctx.env, ip);
+    if (wait) return tooMany(json, wait);
     const user = token && !token.startsWith('s.') && ctx.env.TOKEN_SECRET ? await findUser(ctx.env, token) : null;
-    if (!user) return json({ error: 'err_token_invalid' }, 401);
+    if (!user) { await countFail(ctx.env, ip); return json({ error: 'err_token_invalid' }, 401); }
     const has = (await countPasskeys(ctx.env.DB, user.id)) > 0;
     let ok = false;
     if (ctx.body.mode === 'create' && !has) {

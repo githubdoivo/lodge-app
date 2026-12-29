@@ -265,7 +265,7 @@ export function addMemoRoutes({ routes, writes, getDyn, writeDyn, json, adminOnl
 
   writes['POST /api/memo/slots/:id/upload'] = async (ctx) => {
     const { no } = await gate(ctx); if (no) return no;
-    const { file, error } = await fileFrom(ctx.request, (t) => /^(image|video)\//.test(t), ctx.env);
+    const { file, error } = await fileFrom(ctx.request, (t) => /^(image|video)\//.test(t) && !/svg|xml/i.test(t), ctx.env);
     if (error) return json({ error }, 400);
     const slot = await ctx.env.DB.prepare('SELECT * FROM memo_slots WHERE id = ?').bind(ctx.id).first();
     if (!slot) return json({ error: 'err_memo_slot_not_found' }, 404);
