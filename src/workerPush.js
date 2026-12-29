@@ -86,7 +86,7 @@ export function addPushRoutes({ routes, writes, json }) {
   routes['/api/push/vapid-public-key'] = async (ctx) => json({ publicKey: ctx.env.VAPID_PUBLIC_KEY || null, enabled: pushConfigured(ctx.env) });
   writes['POST /api/push/subscribe'] = async (ctx) => {
     const sub = ctx.body.subscription;
-    if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) return json({ error: 'err_invalid_subscription' }, 400);
+    if (!/^https:\/\//.test(String(sub?.endpoint)) || !sub?.keys?.p256dh || !sub?.keys?.auth) return json({ error: 'err_invalid_subscription' }, 400);
     await ctx.env.DB.prepare(`INSERT INTO push_subscriptions (user_id, endpoint, subscription) VALUES (?, ?, ?)
       ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, subscription = excluded.subscription`)
       .bind(ctx.user.id, sub.endpoint, JSON.stringify(sub)).run();

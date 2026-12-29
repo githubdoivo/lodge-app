@@ -560,6 +560,7 @@ test('push: subscribe, send with a VAPID signature, drop expired, quiet without 
   const mk = (n) => ({ endpoint: `https://push.test/${n}`, keys: { p256dh: b64u(ua.getPublicKey()), auth: b64u(Buffer.alloc(16, 1)) } });
   const count = () => testDb.prepare("SELECT count(*) c FROM push_subscriptions WHERE endpoint LIKE 'https://push.test/%'").get().c;
   assert.equal((await send('POST', '/api/push/subscribe', 'ana-key', { subscription: { endpoint: 'x' } }, e)).status, 400);
+  assert.equal((await send('POST', '/api/push/subscribe', 'ana-key', { subscription: { ...mk('ok'), endpoint: 'http://push.test/x' } }, e)).status, 400);
   assert.equal((await send('POST', '/api/push/subscribe', 'ana-key', { subscription: mk('ok') }, e)).status, 201);
   assert.equal((await send('POST', '/api/push/subscribe', 'ana-key', { subscription: mk('ok') }, e)).status, 201); // twice: one row
   await send('POST', '/api/push/subscribe', 'rui-key', { subscription: mk('gone') }, e);
@@ -621,6 +622,10 @@ test('one budget: guessed keys in the header, wrong current keys and bad claims 
   assert.equal((await fromIp(ip, 'POST', '/api/me/change-token', 'ana-key', { currentToken: 'bad', newToken: 'whatever12' })).status, 429);
   assert.equal((await fromIp(ip, 'POST', '/api/auth/claim-key', null, { userId: 1 })).status, 429);
   assert.equal((await tryKey(ip, 'ana-key')).status, 429);
+  // The Face ID step takes a key too: no way around the budget there.
+  assert.equal((await fromIp(ip, 'POST', '/api/auth/passkey/finish', null, { token: 'ana-key' })).status, 429);
+  for (let i = 0; i < 30; i++) assert.equal((await fromIp('10.0.0.5', 'POST', '/api/auth/passkey/finish', null, { token: 'guess' + i })).status, 401);
+  assert.equal((await fromIp('10.0.0.5', 'POST', '/api/auth/passkey/finish', null, { token: 'ana-key' })).status, 429);
   // A signed-in guest with a session keeps using the app.
   assert.equal((await fromIp(ip, 'GET', '/api/me', 's.abc')).status, 200);
 });

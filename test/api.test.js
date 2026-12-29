@@ -3045,6 +3045,11 @@ test('a slot within its 15-minute window is shared - every guest can upload to i
   });
   assert.equal(badType.status, 400);
   assert.equal(badType.data.error, 'err_memo_invalid_type');
+  // An SVG is a page that can carry a script, not a photo.
+  const svg = await apiUpload(`/memo/slots/${slot.id}/upload`, {
+    token: userToken, buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), filename: 'x.svg', mimeType: 'image/svg+xml',
+  });
+  assert.equal(svg.data.error, 'err_memo_invalid_type');
 
   const ok = await apiUpload(`/memo/slots/${slot.id}/upload`, {
     token: userToken,
