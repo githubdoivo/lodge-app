@@ -3479,6 +3479,9 @@ input[type="search"] { appearance: none; -webkit-appearance: none; }
 ::-webkit-resizer { background: linear-gradient(135deg, transparent 55%, var(--ctl) 56%); }
 :is(input, select, textarea):-webkit-autofill { -webkit-text-fill-color: var(--ctl); transition: background-color 99999s; }
 @media (forced-colors: active) { select:not([multiple], [size]) { appearance: auto !important; background-image: none !important; } input[type="range"], progress { appearance: auto; } }
+/* on a phone no window goes under the clock or the island: its buttons could not be tapped (Ivo, 1 Jan 2027). A window that fills the screen on purpose leaves the room itself, with padding */
+:root { --clock: env(safe-area-inset-top, 0px); --home: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 640px) { dialog[open]:is(:modal, .float):not(.lock, .r-film, .fullpage) { top: var(--clock); bottom: var(--home); max-height: calc(100dvh - var(--clock) - var(--home) - 16px) !important; } }
 /* the finger is answered: what you press gives way a little, never a rectangle. Touch only: with a mouse a shrinking edge can lose the click */
 @media (pointer: coarse) {
   :where(button, summary, a) { transition: scale .14s ease-out; }
