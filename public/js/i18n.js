@@ -589,7 +589,7 @@ export const translations = {
     enter: 'Enter',
     find_key_link: 'find your key here',
     // face id / passkeys (APP-LG-001)
-    account_continue: 'Continue With appdoivo',
+    account_continue: 'Continue with appdoivo',
     account_key_once: 'your account is ready. type your key just this once.',
     account_card_title: 'appdoivo account',
     account_help: 'join your account and sign in without typing your key. your key still works.',
