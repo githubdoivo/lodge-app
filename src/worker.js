@@ -9,7 +9,8 @@ import { addMemoRoutes, seedDemoMemo, available as memoAvailable, todayOf, fireD
 import { addVotesRoutes, ensureVoteRounds } from './workerVotes.js';
 import { addPlazaRoutes } from './workerPlaza.js';
 import { addPushRoutes, broadcast, notifyUser } from './workerPush.js';
-import { addPasskeyRoutes, passkeyRequired } from './workerPasskeys.js';
+import { addPasskeyRoutes, passkeyRequired, openSession } from './workerPasskeys.js';
+import { addAccountRoutes, madeByAccount } from './workerAccount.js';
 import { addToolRoutes, readerLang, localiseRows, translateAfter, queueTranslation, runPending } from './workerTools.js';
 import { clientIp, lockedFor, countFail, tooMany } from './workerRateLimit.js';
 import { MOCK_NAMES, PRESET_ADMIN_NAME, DEMO_GUEST_NAME, generateDemoUserToken, tokenBase } from './demoUsers.js';
@@ -131,7 +132,8 @@ async function findUser(env, token) {
   if (isSessionToken(token)) {
     const cols = USER_COLUMNS.split(', ').map((c) => 'u.' + c).join(', ');
     const row = await env.DB.prepare(`SELECT ${cols} FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`).bind(hash).first();
-    return row ? { ...row, viaPasskey: true } : null;
+    // A session opened with the appdoivo account is not Face ID: it never stands in for it on an admin.
+    return row ? { ...row, viaPasskey: !(passkeyRequired(env, row) && await madeByAccount(env, hash)) } : null;
   }
   return env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE token_hash = ?`).bind(hash).first();
 }
@@ -904,6 +906,7 @@ addPlazaRoutes({ routes, writeDyn, getDyn, json, adminOnly, ownerOnly, plazaOff,
 addPushRoutes({ routes, writes, json });
 addToolRoutes({ routes, writes, publicKeys: PUBLIC, json, ownerOnly, hashToken, encryptToken, newUserKey, now });
 const passkeys = addPasskeyRoutes({ routes, writes, writeDyn, publicKeys: PUBLIC, json, hashToken, findUser, ownerOnly });
+addAccountRoutes({ routes, writes, publicKeys: PUBLIC, json, hashToken, openSession, passkeyRequired });
 
 // Daily reset (cron trigger): the demo goes back to its starting state. People and
 // everything they wrote go (ON DELETE CASCADE), then the shared tables and the

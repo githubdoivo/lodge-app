@@ -87,17 +87,20 @@ async function boot() {
   // background) can cover. Only apply it once the app itself is shown
   // (see showApp()), so the login screen never carries a night theme.
   const token = getToken();
+  const back = accountBack();
   if (!token) {
     // Party On (APP-LG-030): off, a stranger with no session and no personal link lands on the demo.
     const link = new URLSearchParams(location.search).get('key');
     if (link) { $('token-input').value = link; history.replaceState(null, '', location.pathname); }
-    else if (await partyIsOff()) { location.replace('https://lodge-demo.appdoivo.com/'); return; }
+    else if (!back && await partyIsOff()) { location.replace('https://lodge-demo.appdoivo.com/'); return; }
     showLogin();
     if (link) $('login-form').requestSubmit();
+    else if (back) await accountArrives(back);
     registerPushWorker();
     return;
   }
   try {
+    if (sessionStorage.getItem(ACCOUNT_WAITS) || back === 'in') { await joinAccount(); if (back) { location.replace('/settings.html'); return; } }
     showApp(await fetchMe());
   } catch (err) {
     // Only the server actually refusing the key ends the session. Anything
@@ -122,6 +125,42 @@ async function boot() {
 function registerPushWorker() {
   registerServiceWorker().catch(() => {});
 }
+
+/* The appdoivo account (src/workerAccount.js). The account brings back ?account=in; a person nobody here
+   knows yet writes their Lodge key once, and the next load joins the two. */
+const ACCOUNT_WAITS = 'lodge_account_waits';
+function accountBack() {
+  const how = new URLSearchParams(location.search).get('account');
+  if (how) history.replaceState(null, '', location.pathname);
+  return how;
+}
+async function accountArrives(how) {
+  const say = (key) => { $('login-error').textContent = t(key); };
+  if (how === 'failed') return say('err_account_failed');
+  if (how !== 'in') return undefined;   // ?account=open: the account's own list of apps opens the sign-in
+  try {
+    const r = await api('/account/session', { method: 'POST' });
+    if (r.session) { setToken(r.session); location.replace('/'); return undefined; }
+    sessionStorage.setItem(ACCOUNT_WAITS, '1');
+    $('account-btn').classList.add('hidden');
+    say('account_key_once'); $('token-input').focus();
+  } catch (err) { $('login-error').textContent = err.message; }
+  return undefined;
+}
+async function joinAccount() {
+  sessionStorage.removeItem(ACCOUNT_WAITS);
+  try { await api('/account/link', { method: 'POST' }); } catch { /* the key still works; the account can be joined in settings */ }
+}
+(async () => {
+  try {
+    if (!(await (await fetch('/api/account/ready')).json()).ready || sessionStorage.getItem(ACCOUNT_WAITS)) return;
+    $('account-btn').classList.remove('hidden');
+    $('account-btn').addEventListener('click', async () => {
+      $('login-error').textContent = '';
+      try { location.assign((await api('/account/start', { method: 'POST' })).to); } catch (err) { $('login-error').textContent = err.message; }
+    });
+  } catch { /* no account on this server */ }
+})();
 
 async function partyIsOff() {
   try { return (await (await fetch('/api/demo')).json()).partyOn === false; } catch { return false; }

@@ -89,7 +89,7 @@ async function verifySignIn(DB, site, body, userId = null) {
   }
 }
 
-async function openSession(env, hashToken, userId) {
+export async function openSession(env, hashToken, userId) {
   const hex = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const token = `s.${hex}`;   // lowercase: keys are lowercased on every request
   await env.DB.prepare('INSERT INTO sessions (token_hash, user_id) VALUES (?, ?)').bind(await hashToken(env.TOKEN_SECRET, token), userId).run();

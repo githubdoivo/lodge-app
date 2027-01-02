@@ -34,6 +34,11 @@ jurisdiction = "eu"
 
 # Secret (never in this file): TOKEN_SECRET, the same value as the old .env, so personal links keep working.
 
+# The appdoivo account, Worker to Worker. Secret: ACCOUNT_SECRET, the same value as APP_SECRET_LODGE there.
+[[services]]
+binding = "ACCOUNT"
+service = "account-appdoivo-com"
+
 [observability]
 enabled = true
 head_sampling_rate = 1

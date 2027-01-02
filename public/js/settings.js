@@ -106,8 +106,26 @@ $('faceid-add').addEventListener('click', async () => {
   } catch (err) { msg.textContent = err?.name === 'NotAllowedError' || err?.name === 'InvalidStateError' ? '' : browserError(err) ? t('err_passkey_failed') : err.message; }
 });
 
+// The appdoivo account: join it here, or leave it; the key works either way.
+async function renderAppdoivo() {
+  let a; try { a = await api('/account'); } catch { return; }
+  $('appdoivo-card').classList.toggle('hidden', !a.ready);
+  if (!a.ready) return;
+  $('appdoivo-help').textContent = t(a.linked ? (isAdmin || isOwner ? 'account_linked_admin' : 'account_linked') : 'account_help');
+  $('appdoivo-home').href = a.home; $('appdoivo-home').classList.toggle('hidden', !a.linked);
+  $('appdoivo-btn').textContent = t(a.linked ? 'account_leave' : 'account_join');
+  $('appdoivo-btn').onclick = async () => {
+    $('appdoivo-msg').textContent = '';
+    try {
+      if (!a.linked) { location.assign((await api('/account/start', { method: 'POST' })).to); return; }
+      await api('/account', { method: 'DELETE' }); renderAppdoivo();
+    } catch (err) { $('appdoivo-msg').textContent = err.message; }
+  };
+}
+
 function renderAccountCard() {
   renderFaceId();
+  renderAppdoivo();
   $('account-name').textContent = myName;
   $('account-role-badge').className = `badge ${isOwner ? 'role-owner' : isAdmin ? 'role-admin' : 'role-user'}`;
   $('account-role-badge').textContent = isOwner ? 'owner' : isAdmin ? 'admin' : 'user';
